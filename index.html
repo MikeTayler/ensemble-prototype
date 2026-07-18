@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble — Prototype</title>
+<style>
+  .proto {
+    --bg: #E9EDEE; --chrome: #FFFFFF; --panel: #EEF1F2; --line: #D7DCDF; --line-soft: #E4E8EA;
+    --ink: #1A1E22; --ink-soft: #525A61; --ink-faint: #838B92;
+    --accent: #9A6410; --accent-btn: #E0A34A; --accent-btn-ink: #3E2905; --accent-tint: #F3E7D2;
+    --live: #0E8C7A; --live-tint: #DBEFEA; --wave: #93AAA6; --danger: #C6402F; --danger-tint: #F6E2DE;
+    --gold: #D8A21C; --gold-ink: #3F3006; --blue: #3B7DC4; --rec: #C6402F;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Menlo", "Cascadia Code", monospace;
+    --font-brand: "Iowan Old Style", "Charter", Palatino, Georgia, serif;
+    background: var(--panel); color: var(--ink); font-family: var(--font-body); border-radius: 14px; overflow: hidden;
+  }
+  @media (prefers-color-scheme: dark) {
+    .proto {
+      --bg: #0E1315; --chrome: #171D21; --panel: #101619; --line: #2A3236; --line-soft: #222A2E;
+      --ink: #E8ECEE; --ink-soft: #A2AAB0; --ink-faint: #6C757B;
+      --accent: #E6A94D; --accent-btn: #E0A34A; --accent-btn-ink: #2A1B04; --accent-tint: #2A2418;
+      --live: #35C4AC; --live-tint: #14322E; --wave: #4E6864; --danger: #E4695A; --danger-tint: #33231F;
+      --gold: #E7C04C; --gold-ink: #2C2204; --blue: #4E97DD; --rec: #E4695A;
+    }
+  }
+  :root[data-theme="dark"] .proto {
+    --bg: #0E1315; --chrome: #171D21; --panel: #101619; --line: #2A3236; --line-soft: #222A2E;
+    --ink: #E8ECEE; --ink-soft: #A2AAB0; --ink-faint: #6C757B;
+    --accent: #E6A94D; --accent-btn: #E0A34A; --accent-btn-ink: #2A1B04; --accent-tint: #2A2418;
+    --live: #35C4AC; --live-tint: #14322E; --wave: #4E6864; --danger: #E4695A; --danger-tint: #33231F;
+    --gold: #E7C04C; --gold-ink: #2C2204; --blue: #4E97DD; --rec: #E4695A;
+  }
+  :root[data-theme="light"] .proto {
+    --bg: #E9EDEE; --chrome: #FFFFFF; --panel: #EEF1F2; --line: #D7DCDF; --line-soft: #E4E8EA;
+    --ink: #1A1E22; --ink-soft: #525A61; --ink-faint: #838B92;
+    --accent: #9A6410; --accent-btn: #E0A34A; --accent-btn-ink: #3E2905; --accent-tint: #F3E7D2;
+    --live: #0E8C7A; --live-tint: #DBEFEA; --wave: #93AAA6; --danger: #C6402F; --danger-tint: #F6E2DE;
+    --gold: #D8A21C; --gold-ink: #3F3006; --blue: #3B7DC4; --rec: #C6402F;
+  }
+
+  .proto, .proto * { box-sizing: border-box; }
+  .proto .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .proto .view { display: none; min-width: 840px; overflow-x: auto; }
+  .proto .view.is-active { display: block; }
+  .proto .pop { display: none; }
+  .proto .pop.is-open { display: block; }
+  .proto :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .proto .av { border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; flex: none; }
+  @keyframes armflash { 50% { border-color: var(--line); color: var(--ink-soft); } }
+  @keyframes caretblink { 50% { opacity: 0; } }
+  @keyframes livepulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 55%, transparent); } 50% { box-shadow: 0 0 0 4px transparent; } }
+
+  /* ---------- shared shell ---------- */
+  .proto .topbar { display: flex; align-items: center; gap: 13px; padding: 10px 15px; background: var(--chrome); border-bottom: 1px solid var(--line); }
+  .proto .logo { width: 22px; height: 22px; flex: none; cursor: pointer; }
+  .proto .logo rect { fill: var(--accent); }
+  .proto .brand { font-family: var(--font-brand); font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+  .proto .nav { display: flex; gap: 2px; margin-left: 4px; }
+  .proto .nav button { border: none; background: none; color: var(--ink-soft); font-size: 0.85rem; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  .proto .nav button.is-on { background: var(--bg); color: var(--ink); font-weight: 500; }
+  .proto .me { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .proto .me .av { width: 30px; height: 30px; font-size: 0.78rem; }
+  .proto .me__n { font-size: 0.85rem; color: var(--ink-soft); }
+  .proto .tabs { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 3px; margin-left: 4px; }
+  .proto .tabs button { border: none; background: none; color: var(--ink-soft); font-size: 0.82rem; padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+  .proto .tabs button.is-on { background: var(--chrome); color: var(--ink); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .proto .workspace { display: flex; align-items: center; gap: 11px; }
+  .proto .ws { display: flex; flex-direction: column; gap: 1px; line-height: 1.15; }
+  .proto .ws__song { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 2px 0; cursor: pointer; color: var(--ink); font-family: var(--font-brand); font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+  .proto .ws__song svg { width: 10px; height: 10px; fill: none; stroke: var(--ink-faint); stroke-width: 1.6; }
+  .proto .ws__band { font-size: 0.72rem; color: var(--ink-faint); }
+  .proto .popwrap { position: relative; display: flex; }
+  .proto .menu { position: absolute; z-index: 40; background: var(--chrome); border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 14px 38px -14px rgba(0,0,0,0.5); padding: 6px; }
+  .proto .menu button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: none; padding: 9px 10px; border-radius: 7px; font-size: 0.86rem; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .proto .menu button:hover { background: var(--bg); }
+  .proto .menu button .k { font-family: var(--font-mono); font-size: 0.64rem; color: var(--ink-faint); margin-left: auto; }
+  .proto .menu button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; flex: none; }
+  .proto .menu hr { border: none; border-top: 1px solid var(--line-soft); margin: 5px 4px; }
+  .proto .switchpop { top: calc(100% + 6px); left: 0; width: 230px; padding: 5px; }
+  .proto .switchpop .sh { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); padding: 7px 10px 4px; }
+  .proto .switchpop .si { display: flex; align-items: center; gap: 8px; }
+  .proto .switchpop .si.on { color: var(--accent); }
+  .proto .switchpop .si .chk { width: 14px; color: var(--accent); }
+
+  /* ================= SONGS ================= */
+  #view-songs {
+    background: var(--panel);
+    .page { padding: 26px 24px 48px; max-width: 860px; margin: 0 auto; }
+    .pagehead { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 20px; }
+    .pagehead h1 { font-family: var(--font-brand); font-size: 1.6rem; font-weight: 600; margin: 0; }
+    .pagehead .count { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-faint); padding-bottom: 5px; }
+    .newbtn { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 9px; padding: 10px 15px; font-size: 0.88rem; font-weight: 500; cursor: pointer; }
+    .newbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .songcard { text-align: left; padding: 0; background: var(--chrome); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; }
+    .songcard:hover { border-color: var(--ink-faint); }
+    .songcard__wave { height: 60px; background: color-mix(in srgb, var(--wave) 9%, var(--chrome)); border-bottom: 1px solid var(--line-soft); position: relative; }
+    .songcard__wave canvas { width: 100%; height: 100%; display: block; opacity: 0.6; }
+    .songcard__live { position: absolute; top: 9px; right: 10px; display: inline-flex; align-items: center; gap: 6px; background: var(--chrome); border: 1px solid color-mix(in srgb, var(--live) 40%, var(--line)); border-radius: 999px; padding: 3px 9px 3px 7px; font-size: 0.7rem; color: var(--live); font-weight: 500; }
+    .songcard__live .d { width: 7px; height: 7px; border-radius: 50%; background: var(--live); animation: livepulse 1.9s ease-in-out infinite; }
+    .songcard__body { padding: 13px 15px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .songcard__title { font-family: var(--font-brand); font-size: 1.16rem; font-weight: 600; }
+    .songcard__meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); }
+    .songcard__meta .dim { color: var(--ink-faint); }
+    .songcard__foot { margin-top: auto; padding-top: 9px; border-top: 1px solid var(--line-soft); display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--ink-faint); }
+    .songcard__foot .av { width: 20px; height: 20px; font-size: 0.6rem; }
+    .songcard__foot .who { color: var(--ink-soft); }
+    .songcard__foot .liven { color: var(--live); font-weight: 500; }
+    .newcard { border: 1px dashed var(--line); border-radius: 13px; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; color: var(--ink-faint); min-height: 156px; }
+    .newcard:hover { border-color: var(--accent); color: var(--accent); }
+    .newcard svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .newcard span { font-size: 0.88rem; font-weight: 500; }
+  }
+
+  /* ================= BAND ================= */
+  #view-band {
+    background: var(--panel);
+    .page { padding: 28px 24px 56px; max-width: 720px; margin: 0 auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+    .h1 { font-family: var(--font-brand); font-size: 1.7rem; font-weight: 600; margin: 0 0 24px; }
+    .card { background: var(--chrome); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .card__h { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .card__h h2 { font-size: 1.05rem; font-weight: 600; margin: 0; }
+    .card__h .count { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint); }
+    .band { display: flex; gap: 18px; align-items: flex-start; }
+    .band__ava { width: 72px; height: 72px; border-radius: 16px; background: var(--accent-tint); color: var(--accent); font-family: var(--font-brand); font-size: 1.5rem; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; position: relative; }
+    .band__ava .change { position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--chrome); border: 1px solid var(--line); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .band__ava .change svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+    .band__fields { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+    .field input { border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 0.92rem; background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+    .field input:focus { outline: none; border-color: var(--accent); }
+    .card__meta { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 0.8rem; color: var(--ink-faint); }
+    .invite { display: flex; gap: 8px; align-items: center; }
+    .invite input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 0.9rem; background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+    .invite input:focus { outline: none; border-color: var(--accent); }
+    .invite select { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font-size: 0.88rem; background: var(--bg); color: var(--ink-soft); font-family: var(--font-body); cursor: pointer; }
+    .invite .send { background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 8px; padding: 10px 15px; font-size: 0.86rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .invitelink { display: flex; align-items: center; gap: 8px; margin: 12px 2px 4px; font-size: 0.8rem; color: var(--ink-faint); }
+    .invitelink code { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-soft); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
+    .invitelink .copy { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); border-radius: 7px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer; }
+    .invitelink .copy svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+    .roster { margin-top: 18px; border-top: 1px solid var(--line-soft); }
+    .member { display: flex; align-items: center; gap: 13px; padding: 13px 4px; border-bottom: 1px solid var(--line-soft); }
+    .member .av { width: 38px; height: 38px; font-size: 0.86rem; }
+    .member__id { min-width: 0; width: 168px; flex: none; }
+    .member__n { font-size: 0.92rem; font-weight: 500; display: flex; align-items: center; gap: 7px; }
+    .member__n .youtag { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+    .member__inst { font-size: 0.78rem; color: var(--ink-faint); margin-top: 1px; }
+    .member__email { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .role { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 9px; border-radius: 6px; flex: none; }
+    .role--owner { background: var(--accent-tint); color: var(--accent); }
+    .role--member { background: var(--bg); color: var(--ink-faint); border: 1px solid var(--line); }
+    .role--pending { background: var(--live-tint); color: var(--live); }
+    .mm { position: relative; flex: none; }
+    .mm__btn { width: 30px; height: 30px; border-radius: 7px; border: 1px solid transparent; background: none; color: var(--ink-faint); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .mm__btn:hover { background: var(--bg); color: var(--ink); }
+    .mm__btn svg { width: 16px; height: 16px; fill: currentColor; }
+    .mmenu { top: calc(100% + 4px); right: 0; width: 210px; }
+    .mmenu button.danger { color: var(--danger); }
+    .member--pending .av { background: var(--bg); color: var(--ink-faint); border: 1px dashed var(--line); }
+    .member--pending .av svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+    .pendactions { display: flex; gap: 6px; flex: none; }
+    .pendactions button { border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); border-radius: 7px; padding: 5px 10px; font-size: 0.76rem; cursor: pointer; }
+    .danger-zone { border-color: color-mix(in srgb, var(--danger) 30%, var(--line)); }
+    .danger-zone .card__h h2 { color: var(--danger); }
+    .dz-row { display: flex; align-items: center; gap: 14px; }
+    .dz-row p { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+    .btn-danger { margin-left: auto; border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--line)); background: var(--bg); color: var(--danger); border-radius: 8px; padding: 8px 13px; font-size: 0.84rem; cursor: pointer; white-space: nowrap; }
+  }
+
+  /* ================= SHELF ================= */
+  #view-shelf {
+    background: var(--bg);
+    .body { display: grid; grid-template-columns: 1fr 306px; }
+    .main { padding: 18px 18px 40px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+    .cpanel { border-left: 1px solid var(--line); background: var(--chrome); display: flex; flex-direction: column; min-width: 0; }
+    .player { border: 1px solid var(--line); border-radius: 12px; background: var(--chrome); padding: 16px; }
+    .player__head { display: flex; align-items: center; gap: 11px; }
+    .player__t { font-size: 0.95rem; font-weight: 500; }
+    .player__msg { font-size: 0.82rem; color: var(--ink-soft); margin-top: 2px; }
+    .stage { position: relative; margin-top: 14px; height: 100px; border-radius: 8px; background: color-mix(in srgb, var(--wave) 12%, var(--bg)); border: 1px solid var(--line-soft); overflow: hidden; }
+    .stage canvas { width: 100%; height: 100%; display: block; }
+    .stage .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); left: 58%; z-index: 3; }
+    .pin { position: absolute; top: 6px; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50% 50% 50% 3px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.64rem; font-weight: 600; z-index: 4; border: 2px solid var(--chrome); }
+    .pin.is-on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 40%, transparent); }
+    .transport { display: flex; align-items: center; gap: 12px; margin-top: 13px; }
+    .play { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--accent-btn); color: var(--accent-btn-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+    .play svg { width: 15px; height: 15px; fill: currentColor; }
+    .time { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-soft); }
+    .time b { color: var(--ink); font-weight: 500; }
+    .scrub { flex: 1; height: 4px; border-radius: 2px; background: var(--line); position: relative; }
+    .scrub__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 58%; background: var(--accent); border-radius: 2px; }
+    .versions { border: 1px solid var(--line); border-radius: 12px; background: var(--chrome); }
+    .versions__h { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); padding: 12px 16px 8px; }
+    .ver { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line-soft); cursor: pointer; }
+    .ver:hover { background: var(--bg); }
+    .ver--on { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
+    .ver--on:hover { background: var(--accent-tint); }
+    .ver .av { width: 30px; height: 30px; font-size: 0.76rem; }
+    .ver__meta { flex: none; width: 128px; }
+    .ver__who { font-size: 0.88rem; font-weight: 500; }
+    .ver__when { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-faint); margin-top: 1px; }
+    .ver__msg { flex: 1; min-width: 0; font-size: 0.86rem; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ver__actions { display: flex; align-items: center; gap: 8px; flex: none; }
+    .ver__dl, .ver__share { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+    .ver__dl:hover, .ver__share:hover { color: var(--ink); border-color: var(--ink-faint); }
+    .ver__dl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+    .ver__share svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+    .ver__ver { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 15px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font-size: 0.76rem; cursor: pointer; flex: none; white-space: nowrap; }
+    .ver__ver:hover { color: var(--ink); border-color: var(--ink-faint); }
+    .ver__ver svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .sharepop { top: calc(100% + 6px); right: 0; width: 258px; }
+    .sharepop__t { font-size: 0.9rem; font-weight: 500; }
+    .sharepop__s { font-size: 0.76rem; color: var(--ink-faint); margin-top: 2px; }
+    .sharepop__link { display: flex; gap: 7px; margin-top: 11px; align-items: center; }
+    .sharepop__link .url { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); background: var(--bg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sharepop__link .copybtn { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 7px; padding: 7px 12px; font-size: 0.8rem; font-weight: 500; cursor: pointer; flex: none; }
+    .sharepop__link .copybtn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .dlmenu { top: calc(100% + 6px); right: 0; width: 196px; padding: 5px; }
+    .dlmenu button span { margin-left: auto; font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-faint); }
+    .confpop { top: calc(100% + 6px); right: 0; width: 266px; padding: 14px; }
+    .confpop__t { font-size: 0.9rem; font-weight: 500; }
+    .confpop__s { font-size: 0.78rem; color: var(--ink-faint); margin-top: 4px; line-height: 1.45; }
+    .confpop__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 13px; }
+    .confpop .ghost { border: none; background: none; color: var(--ink-soft); font-size: 0.82rem; cursor: pointer; padding: 7px 10px; border-radius: 7px; }
+    .confpop .go { background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 7px; padding: 7px 13px; font-size: 0.82rem; font-weight: 500; cursor: pointer; }
+    .ver--sub { padding-left: 48px; position: relative; }
+    .ver--sub .av { width: 26px; height: 26px; font-size: 0.7rem; }
+    .ver--sub::before { content: ""; position: absolute; left: 27px; top: 0; height: 100%; width: 1.5px; background: var(--line); }
+    .ver--sub.is-last::before { height: 50%; }
+    .ver--sub::after { content: ""; position: absolute; left: 27px; top: 50%; width: 13px; height: 1.5px; background: var(--line); }
+    .ver--sub .ver__who { font-weight: 400; color: var(--ink-soft); }
+    .cpanel__ctx { font-size: 0.72rem; color: var(--ink-faint); padding: 13px 16px 0; }
+    .cpanel__ctx b { color: var(--ink-soft); font-weight: 500; }
+    .cpanel__h { display: flex; align-items: baseline; gap: 8px; padding: 4px 16px 12px; border-bottom: 1px solid var(--line); }
+    .cpanel__h .lbl { font-size: 0.95rem; font-weight: 500; }
+    .cpanel__h .at { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); }
+    .thread { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+    .cmt { display: flex; gap: 10px; }
+    .cmt.reply { margin-left: 22px; }
+    .cmt .av { width: 28px; height: 28px; font-size: 0.72rem; }
+    .cmt__top { display: flex; align-items: baseline; gap: 7px; }
+    .cmt__n { font-size: 0.85rem; font-weight: 500; }
+    .cmt__t { font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink-faint); }
+    .cmt__x { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.5; margin-top: 2px; }
+    .to { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 0.72rem; color: var(--live); background: var(--live-tint); border-radius: 5px; padding: 2px 7px; }
+    .to .av { width: 15px; height: 15px; font-size: 0.5rem; }
+    .cpanel__reply { border-top: 1px solid var(--line); padding: 12px; margin-top: auto; }
+    .replybox { border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; font-size: 0.84rem; color: var(--ink-faint); background: var(--bg); }
+    .replybox__foot { display: flex; align-items: center; gap: 7px; margin-top: 9px; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--ink-soft); background: var(--chrome); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px 2px 3px; }
+    .chip .av { width: 16px; height: 16px; font-size: 0.5rem; }
+    .send { margin-left: auto; background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.8rem; font-weight: 500; cursor: pointer; }
+  }
+
+  /* ================= WORKSHOP ================= */
+  #view-workshop {
+    --strip: 300px;
+    background: var(--bg);
+    .topbar { gap: 12px; padding: 10px 12px; }
+    .transport { display: flex; align-items: center; gap: 6px; }
+    .tbtn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .tbtn svg { width: 15px; height: 15px; fill: currentColor; }
+    .tbtn--rec { color: var(--rec); }
+    .readout { font-family: var(--font-mono); font-size: 0.9rem; padding: 0 6px; color: var(--ink); white-space: nowrap; }
+    .meta { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); white-space: nowrap; }
+    .meta b { color: var(--ink); font-weight: 500; }
+    .pill { border: 1px solid var(--line); background: var(--bg); border-radius: 7px; padding: 6px 9px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.72rem; white-space: nowrap; }
+    .pill b { color: var(--ink); font-weight: 500; }
+    .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .presence { display: flex; align-items: center; gap: 9px; }
+    .stack { display: flex; }
+    .stack .av { width: 30px; height: 30px; font-size: 0.78rem; margin-left: -8px; border: 2px solid var(--chrome); }
+    .stack .av:first-child { margin-left: 0; }
+    .av .ring { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--chrome); }
+    .ring--rec { background: var(--rec); } .ring--edit { background: var(--live); } .ring--idle { background: var(--ink-faint); }
+    .stack .av { position: relative; }
+    .plabel { font-size: 0.76rem; color: var(--ink-soft); white-space: nowrap; }
+    .plabel .live { color: var(--live); font-weight: 500; }
+    .btn-push { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+    .btn-push:hover { border-color: var(--ink-faint); }
+    .btn-push svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .ruler, .lane, .take { display: grid; grid-template-columns: var(--strip) 1fr; }
+    .ruler { background: var(--chrome); border-bottom: 1px solid var(--line); height: 30px; }
+    .ruler__cap { display: flex; align-items: center; padding: 0 15px; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); border-right: 1px solid var(--line); }
+    .ruler__time { position: relative; display: flex; }
+    .ruler__time .bar { flex: 1; border-right: 1px solid var(--line-soft); font-family: var(--font-mono); font-size: 0.64rem; color: var(--ink-faint); padding: 7px 0 0 7px; }
+    .rhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); left: 42%; z-index: 3; }
+    .rhead::before { content: ""; position: absolute; top: 0; left: -4px; border: 5px solid transparent; border-top-color: var(--accent); }
+    .tracks { background: var(--panel); }
+    .lane { height: 92px; border-bottom: 1px solid var(--line); }
+    .group { position: relative; border-bottom: 1px solid var(--line); }
+    .group .lane { border-bottom: none; }
+    .ln { position: relative; overflow: hidden; }
+    .region { position: absolute; top: 15px; bottom: 15px; border-radius: 6px; background: color-mix(in srgb, var(--wave) 16%, transparent); border: 1px solid color-mix(in srgb, var(--wave) 40%, transparent); overflow: hidden; }
+    .region canvas { width: 100%; height: 100%; display: block; }
+    .region--local { border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .region--muted { opacity: 0.4; }
+    .tag { position: absolute; top: 3px; left: 5px; font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--chrome); border-radius: 4px; padding: 1px 5px; z-index: 6; }
+    .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); left: 42%; z-index: 4; opacity: 0.9; }
+    .comp { position: absolute; top: 15px; bottom: 15px; border: 1px dashed var(--accent); border-radius: 6px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+    .seg { position: absolute; top: 0; bottom: 0; overflow: hidden; }
+    .seg + .seg { border-left: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+    .seg canvas { width: 100%; height: 100%; display: block; }
+    .grip { position: absolute; top: 2px; bottom: 2px; width: 8px; z-index: 7; cursor: ew-resize; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; }
+    .grip::before { content: ""; width: 3px; height: 62%; background: var(--accent); border-radius: 2px; }
+    .trk-add, .trk-exp { position: absolute; z-index: 6; height: 14px; min-width: 15px; padding: 0 4px; border-radius: 4px; border: 1px solid var(--line); background: var(--chrome); color: var(--ink-soft); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .trk-add { top: 5px; left: 5px; } .trk-exp { bottom: 5px; left: 5px; }
+    .trk-add svg, .trk-exp svg { width: 8px; height: 8px; stroke: currentColor; fill: none; stroke-width: 2.4; }
+    .trk-exp.is-open svg { transform: rotate(90deg); }
+    .strip { border-right: 1px solid var(--line); background: var(--chrome); display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 14px; }
+    .strip__top { display: flex; align-items: center; gap: 9px; }
+    .strip__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .strip__t-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .strip__t { font-size: 0.9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .renaming { align-self: flex-start; max-width: 100%; display: inline-flex; align-items: center; font-size: 0.9rem; font-weight: 500; white-space: nowrap; background: color-mix(in srgb, var(--accent) 14%, var(--bg)); border: 1px solid var(--accent); border-radius: 5px; padding: 1px 6px; }
+    .caret { width: 1.5px; height: 14px; background: var(--ink); margin-left: 1px; animation: caretblink 1.06s steps(1) infinite; }
+    .strip__by { font-size: 0.72rem; color: var(--ink-faint); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+    .dotav { width: 14px; height: 14px; border-radius: 50%; color: #fff; font-size: 0.56rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .upd { display: inline-flex; align-items: center; font-size: 0.62rem; font-weight: 500; color: var(--live); background: color-mix(in srgb, var(--live) 15%, transparent); border-radius: 4px; padding: 1px 6px; white-space: nowrap; flex: none; }
+    .new-badge { font-size: 0.56rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--live); background: color-mix(in srgb, var(--live) 16%, transparent); border-radius: 4px; padding: 1px 5px; margin-left: 8px; }
+    .pub { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--accent-btn); background: var(--accent-btn); color: var(--accent-btn-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+    .pub svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .synced { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--live); flex: none; }
+    .synced svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; opacity: 0.7; }
+    .strip__mix { display: flex; align-items: center; gap: 10px; }
+    .strip__meter { display: flex; align-items: center; }
+    .meter { flex: 1; display: flex; gap: 1.5px; height: 6px; }
+    .meter span { flex: 1; border-radius: 1px; background: color-mix(in srgb, var(--line) 65%, transparent); }
+    .meter span.on { background: var(--live); }
+    .meter span.on.mid { background: var(--gold); }
+    .meter span.on.hi { background: var(--rec); }
+    .fader { flex: 1; height: 5px; border-radius: 3px; background: var(--line); position: relative; min-width: 40px; }
+    .fader__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--wave); }
+    .fader__thumb { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%; background: var(--chrome); border: 1.5px solid var(--ink-faint); transform: translate(-50%, -50%); }
+    .knob { width: 26px; height: 26px; flex: none; }
+    .knob circle { fill: var(--bg); stroke: var(--ink-faint); stroke-width: 1.3; }
+    .knob line { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+    .rsm { display: flex; gap: 4px; flex: none; }
+    .tb { width: 25px; height: 25px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+    .tb--s.is-on { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+    .tb--m.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .tb--r.is-armed { border-color: var(--rec); color: var(--rec); animation: armflash 1s steps(1) infinite; }
+    .take { height: 54px; border-top: 1px dashed var(--line-soft); background: color-mix(in srgb, var(--panel) 55%, var(--bg)); }
+    .take__lbl { display: flex; align-items: center; padding: 0 14px 0 40px; border-right: 1px solid var(--line); border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+    .take--pub .take__lbl { border-left-color: color-mix(in srgb, var(--live) 55%, transparent); }
+    .take__n { font-size: 0.8rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .take__lbl .renaming { font-size: 0.8rem; font-weight: 400; align-self: center; }
+    .take__lane { position: relative; overflow: hidden; }
+    .take .region { top: 9px; bottom: 9px; }
+    .sel { position: absolute; top: 5px; bottom: 5px; background: color-mix(in srgb, var(--accent) 26%, transparent); border: 1px solid var(--accent); border-radius: 4px; z-index: 3; }
+    .audition { margin-left: auto; width: 27px; height: 27px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .audition svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .audition.is-on { background: var(--live); border-color: var(--live); color: #fff; }
+    .take.is-audition { background: color-mix(in srgb, var(--live) 9%, var(--panel)); }
+    .statusbar { display: flex; align-items: center; gap: 16px; padding: 8px 14px; background: var(--chrome); border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint); }
+    .statusbar .count b { color: var(--ink); font-weight: 500; }
+    .hint { color: var(--accent); display: inline-flex; align-items: center; gap: 7px; }
+    .hint .d { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .act { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); }
+    .act .rdot { width: 7px; height: 7px; border-radius: 50%; background: var(--rec); flex: none; }
+    .zoom { display: inline-flex; align-items: center; gap: 7px; }
+    .zoom button { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); cursor: pointer; font-size: 0.95rem; line-height: 1; display: flex; align-items: center; justify-content: center; }
+    .zoom__bar { width: 62px; height: 4px; border-radius: 2px; background: var(--line); position: relative; }
+    .zoom__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--ink-faint); }
+    .switchpop { top: calc(100% + 6px); left: 0; width: 230px; padding: 5px; }
+    .switchpop .sh { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); padding: 7px 10px 4px; }
+    .switchpop .si { display: flex; align-items: center; gap: 8px; }
+    .switchpop .si.on { color: var(--accent); }
+    .switchpop .si .chk { width: 14px; color: var(--accent); }
+    .pushpop { top: calc(100% + 6px); right: 0; width: 300px; padding: 14px; }
+    .pushpop__t { font-size: 0.92rem; font-weight: 500; }
+    .pushpop__s { font-size: 0.76rem; color: var(--ink-faint); margin: 3px 0 9px; }
+    .pushpop textarea { width: 100%; height: 58px; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font-family: var(--font-body); font-size: 0.84rem; color: var(--ink); background: var(--bg); }
+    .pushpop__foot { display: flex; align-items: center; gap: 8px; margin-top: 11px; }
+    .pushpop__hint { font-size: 0.72rem; color: var(--ink-faint); display: inline-flex; align-items: center; gap: 6px; }
+    .pushpop__hint .d { width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
+    .pushpop .actions { margin-left: auto; display: flex; gap: 7px; }
+    .pushpop .ghost { border: none; background: none; color: var(--ink-soft); font-size: 0.82rem; cursor: pointer; padding: 6px 8px; }
+    .pushpop .go { background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 7px; padding: 6px 13px; font-size: 0.82rem; font-weight: 500; cursor: pointer; }
+  }
+</style>
+</head>
+<body>
+
+<div class="proto">
+  <div class="sr-only">Interactive prototype of Ensemble linking the songs home, workshop, Bounces and band setup screens.</div>
+
+  <!-- ===================== SONGS ===================== -->
+  <div class="view is-active" id="view-songs">
+    <header class="topbar">
+      <svg class="logo" viewBox="0 0 24 24" data-go="songs" aria-label="Home"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="7" y="5" width="3" height="14" rx="1"/><rect x="12" y="2" width="3" height="20" rx="1"/><rect x="17" y="7" width="3" height="10" rx="1"/></svg>
+      <span class="brand">The Remotes</span>
+      <div class="nav"><button class="is-on">Songs</button><button data-go="band">Band</button></div>
+      <div class="me"><span class="me__n">Mike</span><span class="av" style="background:#378ADD">M</span></div>
+    </header>
+    <div class="page">
+      <div class="pagehead"><h1>Songs</h1><span class="count">4 songs</span><button class="newbtn" data-go="workshop"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg> New song</button></div>
+      <div class="songs">
+        <button class="songcard" data-go="workshop">
+          <div class="songcard__wave"><canvas data-seed="7"></canvas><span class="songcard__live"><span class="d"></span> live</span></div>
+          <div class="songcard__body"><div class="songcard__title">Bridge idea</div><div class="songcard__meta">6 tracks <span class="dim">·</span> 3 mixes</div><div class="songcard__foot"><span class="av" style="background:#1D9E75">T</span> <span class="liven">Timon editing now</span></div></div>
+        </button>
+        <button class="songcard" data-go="workshop">
+          <div class="songcard__wave"><canvas data-seed="22"></canvas></div>
+          <div class="songcard__body"><div class="songcard__title">Verse two</div><div class="songcard__meta">4 tracks <span class="dim">·</span> 1 mix</div><div class="songcard__foot"><span class="av" style="background:#7F77DD">S</span> updated yesterday <span class="who">· Stan</span></div></div>
+        </button>
+        <button class="songcard" data-go="workshop">
+          <div class="songcard__wave"><canvas data-seed="44"></canvas></div>
+          <div class="songcard__body"><div class="songcard__title">Slow one</div><div class="songcard__meta">3 tracks <span class="dim">·</span> <span class="dim">no mixes yet</span></div><div class="songcard__foot"><span class="av" style="background:#378ADD">M</span> updated 3 days ago <span class="who">· you</span></div></div>
+        </button>
+        <button class="songcard" data-go="workshop">
+          <div class="songcard__wave"><canvas data-seed="12"></canvas></div>
+          <div class="songcard__body"><div class="songcard__title">Untitled jam</div><div class="songcard__meta">2 tracks <span class="dim">·</span> <span class="dim">no mixes yet</span></div><div class="songcard__foot"><span class="av" style="background:#D85A30">F</span> updated last week <span class="who">· Fagan</span></div></div>
+        </button>
+        <button class="newcard" data-go="workshop"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New song</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== WORKSHOP ===================== -->
+  <div class="view" id="view-workshop">
+    <header class="topbar">
+      <div class="workspace">
+        <svg class="logo" viewBox="0 0 24 24" data-go="songs" aria-label="Home"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="7" y="5" width="3" height="14" rx="1"/><rect x="12" y="2" width="3" height="20" rx="1"/><rect x="17" y="7" width="3" height="10" rx="1"/></svg>
+        <div class="popwrap">
+          <div class="ws">
+            <button class="ws__song" data-pop aria-label="Switch song">Bridge idea <svg viewBox="0 0 10 10"><path d="M2 4l3 3 3-3"/></svg></button>
+            <span class="ws__band">The Remotes · 4 songs</span>
+          </div>
+          <div class="menu switchpop pop">
+            <div class="sh">Switch song</div>
+            <button class="si on"><span class="chk">✓</span> Bridge idea</button>
+            <button class="si"><span class="chk"></span> Verse two</button>
+            <button class="si"><span class="chk"></span> Slow one</button>
+            <button class="si"><span class="chk"></span> Untitled jam</button>
+            <hr>
+            <button data-go="shelf"><svg viewBox="0 0 16 16"><path d="M2 6h12M2 10h12M4 3h8"/></svg> Bounces</button>
+            <button data-go="songs"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg> All songs</button>
+          </div>
+        </div>
+      </div>
+      <div class="transport" role="group" aria-label="Transport">
+        <button class="tbtn" aria-label="Back to start"><svg viewBox="0 0 16 16"><path d="M5 3h1.6v10H5zM13 3l-6.2 5 6.2 5z"/></svg></button>
+        <button class="tbtn" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4.5 3l8.5 5-8.5 5z"/></svg></button>
+        <button class="tbtn tbtn--rec" aria-label="Record"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5"/></svg></button>
+        <span class="readout">003 . 1 . 00</span>
+        <span class="meta"><b>120</b> BPM</span>
+        <span class="meta"><b>4/4</b></span>
+        <button class="pill">grid <b>1/8</b> <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4l3 3 3-3"/></svg></button>
+      </div>
+      <div class="right">
+        <div class="presence" title="Stan recording · Timon editing · Fagan listening">
+          <div class="stack"><span class="av" style="background:#7F77DD">S<span class="ring ring--rec"></span></span><span class="av" style="background:#1D9E75">T<span class="ring ring--edit"></span></span><span class="av" style="background:#D85A30">F<span class="ring ring--idle"></span></span></div>
+          <span class="plabel"><span class="live">3 live</span></span>
+        </div>
+        <div class="popwrap">
+          <button class="btn-push" data-pop aria-label="Push mix to the Bounces"><svg viewBox="0 0 16 16"><path d="M8 12V4M4.5 7.5L8 4l3.5 3.5M3 3h10"/></svg> Push mix</button>
+          <div class="menu pushpop pop">
+            <div class="pushpop__t">Push this mix to the shelf</div>
+            <div class="pushpop__s">A stereo bounce of your session lands as a new mix.</div>
+            <textarea aria-label="Message">Fixed the timing in the bridge, softer hats</textarea>
+            <div class="pushpop__foot"><span class="pushpop__hint"><span class="d"></span> Optional · band notified</span><span class="actions"><button class="ghost" data-close>Cancel</button><button class="go" data-go="shelf">Push</button></span></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="ruler" aria-hidden="true">
+      <div class="ruler__cap">Track</div>
+      <div class="ruler__time"><span class="bar">1</span><span class="bar">2</span><span class="bar">3</span><span class="bar">4</span><span class="bar">5</span><span class="bar">6</span><span class="bar">7</span><span class="bar">8</span><span class="rhead"></span></div>
+    </div>
+
+    <main class="tracks">
+      <div class="group">
+        <div class="lane">
+          <div class="strip">
+            <div class="strip__top"><span class="strip__name"><span class="strip__t-row"><span class="strip__t">Drums</span><span class="upd">new version</span></span><span class="strip__by"><span class="dotav" style="background:#7F77DD">S</span> Stan</span></span></div>
+            <div class="strip__mix"><span class="fader"><span class="fader__fill" style="width:72%"></span><span class="fader__thumb" style="left:72%"></span></span><svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5" transform="rotate(-18 13 13)"/></svg><span class="rsm"><button class="tb tb--r">R</button><button class="tb tb--s">S</button><button class="tb tb--m">M</button></span></div>
+          </div>
+          <div class="ln"><div class="region region--local" style="left:6%; width:86%"><span class="tag">comp · local</span><canvas data-seed="7"></canvas></div><button class="trk-exp is-open" aria-label="Collapse versions"><svg viewBox="0 0 12 12"><path d="M4 2l5 4-5 4"/></svg></button><span class="playhead"></span></div>
+        </div>
+        <div class="take take--pub is-audition"><div class="take__lbl"><span class="take__n">v3</span><span class="new-badge">new</span><button class="audition is-on"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div><div class="take__lane"><div class="region" style="left:6%; width:86%"><canvas data-seed="51"></canvas></div><span class="playhead"></span></div></div>
+        <div class="take take--pub"><div class="take__lbl"><span class="take__n">v2</span><button class="audition"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div><div class="take__lane"><div class="region" style="left:6%; width:86%"><canvas data-seed="52"></canvas></div><span class="playhead"></span></div></div>
+        <div class="take take--pub is-last"><div class="take__lbl"><span class="take__n">v1</span><button class="audition"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div><div class="take__lane"><div class="region" style="left:10%; width:78%"><canvas data-seed="53"></canvas></div><span class="playhead"></span></div></div>
+      </div>
+
+      <div class="group">
+        <div class="lane">
+          <div class="strip">
+            <div class="strip__top"><span class="strip__name"><span class="strip__t">Bass</span><span class="strip__by"><span class="dotav" style="background:#378ADD">M</span> Mike · 3 takes</span></span><button class="pub" aria-label="Publish this track"><svg viewBox="0 0 16 16"><path d="M8 13V4M4 8l4-4 4 4"/></svg></button></div>
+            <div class="strip__mix"><span class="fader"><span class="fader__fill" style="width:66%"></span><span class="fader__thumb" style="left:66%"></span></span><svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5"/></svg><span class="rsm"><button class="tb tb--r is-armed">R</button><button class="tb tb--s">S</button><button class="tb tb--m">M</button></span></div>
+          </div>
+          <div class="ln"><div class="comp" style="left:8%; width:80%"><span class="tag">comp</span><div class="seg" style="left:0; width:32%"><canvas data-seed="21"></canvas></div><div class="seg" style="left:32%; width:31%"><canvas data-seed="44"></canvas></div><div class="seg" style="left:63%; width:37%"><canvas data-seed="45"></canvas></div><span class="grip" style="left:32%"></span><span class="grip" style="left:63%"></span></div><button class="trk-add" aria-label="New take"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8"/></svg></button><button class="trk-exp is-open" aria-label="Collapse takes"><svg viewBox="0 0 12 12"><path d="M4 2l5 4-5 4"/></svg></button><span class="playhead"></span></div>
+        </div>
+        <div class="take"><div class="take__lbl"><span class="renaming">Chorus<span class="caret"></span></span><button class="audition"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div><div class="take__lane"><div class="region" style="left:8%; width:80%"><canvas data-seed="41"></canvas></div><span class="playhead"></span></div></div>
+        <div class="take"><div class="take__lbl"><span class="take__n">Take 2</span><button class="audition"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div><div class="take__lane"><div class="region" style="left:8%; width:80%"><canvas data-seed="42"></canvas></div><span class="sel" style="left:40%; width:26%"></span><span class="playhead"></span></div></div>
+        <div class="take is-last"><div class="take__lbl"><span class="take__n">Take 3</span><button class="audition"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div><div class="take__lane"><div class="region" style="left:20%; width:68%"><canvas data-seed="43"></canvas></div><span class="playhead"></span></div></div>
+      </div>
+
+      <div class="lane">
+        <div class="strip"><div class="strip__top"><span class="strip__name"><span class="strip__t">Rhythm gtr</span><span class="strip__by"><span class="dotav" style="background:#1D9E75">T</span> Timon</span></span><span class="synced" title="Published"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4"/></svg></span></div><div class="strip__mix"><span class="fader"><span class="fader__fill" style="width:58%"></span><span class="fader__thumb" style="left:58%"></span></span><svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5" transform="rotate(24 13 13)"/></svg><span class="rsm"><button class="tb tb--r">R</button><button class="tb tb--s">S</button><button class="tb tb--m">M</button></span></div></div>
+        <div class="ln"><div class="region" style="left:11%; width:42%"><canvas data-seed="4"></canvas></div><div class="region" style="left:58%; width:31%"><canvas data-seed="12"></canvas></div><span class="playhead"></span></div>
+      </div>
+      <div class="lane">
+        <div class="strip"><div class="strip__top"><span class="strip__name"><span class="strip__t">Lead gtr</span><span class="strip__by"><span class="dotav" style="background:#1D9E75">T</span> Timon</span></span><span class="synced" title="Published"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4"/></svg></span></div><div class="strip__mix"><span class="fader"><span class="fader__fill" style="width:61%"></span><span class="fader__thumb" style="left:61%"></span></span><svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5" transform="rotate(-30 13 13)"/></svg><span class="rsm"><button class="tb tb--r">R</button><button class="tb tb--s">S</button><button class="tb tb--m is-on">M</button></span></div></div>
+        <div class="ln"><div class="region region--muted" style="left:45%; width:40%"><canvas data-seed="31"></canvas></div><span class="playhead"></span></div>
+      </div>
+      <div class="lane">
+        <div class="strip"><div class="strip__top"><span class="strip__name"><span class="strip__t">Vocal</span><span class="strip__by"><span class="dotav" style="background:#D85A30">F</span> Fagan</span></span><span class="synced" title="Published"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4"/></svg></span></div><div class="strip__mix"><span class="fader"><span class="fader__fill" style="width:54%"></span><span class="fader__thumb" style="left:54%"></span></span><svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5"/></svg><span class="rsm"><button class="tb tb--r">R</button><button class="tb tb--s">S</button><button class="tb tb--m">M</button></span></div></div>
+        <div class="ln"><div class="region" style="left:20%; width:62%"><canvas data-seed="17"></canvas></div><span class="playhead"></span></div>
+      </div>
+      <div class="lane">
+        <div class="strip"><div class="strip__top"><span class="strip__name"><span class="strip__t">Keys</span><span class="strip__by"><span class="dotav" style="background:#D85A30">F</span> Fagan</span></span><span class="synced" title="Published"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4"/></svg></span></div><div class="strip__mix"><span class="fader"><span class="fader__fill" style="width:49%"></span><span class="fader__thumb" style="left:49%"></span></span><svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5" transform="rotate(12 13 13)"/></svg><span class="rsm"><button class="tb tb--r">R</button><button class="tb tb--s is-on">S</button><button class="tb tb--m">M</button></span></div></div>
+        <div class="ln"><div class="region" style="left:8%; width:44%"><canvas data-seed="9"></canvas></div><span class="playhead"></span></div>
+      </div>
+    </main>
+
+    <footer class="statusbar">
+      <span class="count">tracks <b>6 / 8</b></span>
+      <span class="hint"><span class="d"></span> 1 local — publish per track to share</span>
+      <span class="act"><span class="rdot"></span> Stan recording · Timon editing</span>
+      <span class="zoom"><button aria-label="Zoom out">&minus;</button><span class="zoom__bar"><span class="zoom__fill" style="width:42%"></span></span><button aria-label="Zoom in">+</button></span>
+    </footer>
+  </div>
+
+  <!-- ===================== SHELF ===================== -->
+  <div class="view" id="view-shelf">
+    <header class="topbar">
+      <div class="workspace">
+        <svg class="logo" viewBox="0 0 24 24" data-go="songs" aria-label="Home"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="7" y="5" width="3" height="14" rx="1"/><rect x="12" y="2" width="3" height="20" rx="1"/><rect x="17" y="7" width="3" height="10" rx="1"/></svg>
+        <div class="popwrap">
+          <div class="ws">
+            <button class="ws__song" data-pop aria-label="Switch song">Bridge idea <svg viewBox="0 0 10 10"><path d="M2 4l3 3 3-3"/></svg></button>
+            <span class="ws__band">The Remotes · 4 songs</span>
+          </div>
+          <div class="menu switchpop pop">
+            <div class="sh">Switch song</div>
+            <button class="si on"><span class="chk">✓</span> Bridge idea</button>
+            <button class="si"><span class="chk"></span> Verse two</button>
+            <button class="si"><span class="chk"></span> Slow one</button>
+            <button class="si"><span class="chk"></span> Untitled jam</button>
+            <hr>
+            <button data-go="workshop"><svg viewBox="0 0 16 16"><path d="M2 6h12M2 10h12M4 3h8"/></svg> Open workshop</button>
+            <button data-go="songs"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg> All songs</button>
+          </div>
+        </div>
+        <div class="tabs"><button data-go="workshop">Workshop</button><button class="is-on">Bounces</button></div>
+      </div>
+      <div class="me"><span class="me__n">Mike</span><span class="av" style="background:#378ADD">M</span></div>
+    </header>
+    <div class="body">
+      <main class="main">
+        <section class="player">
+          <div class="player__head"><span class="av" style="background:#378ADD; width:38px; height:38px; font-size:0.9rem">M</span><div><div class="player__t">Mike's mix</div><div class="player__msg">“Tighter bass, pulled the reverb back”</div></div></div>
+          <div class="stage"><canvas data-seed="88"></canvas><span class="pin" style="left:30%; background:#D85A30">F</span><span class="pin is-on" style="left:58%; background:#1D9E75">T</span><span class="pin" style="left:80%; background:#7F77DD">S</span><span class="playhead"></span></div>
+          <div class="transport"><button class="play" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4.5 3l8.5 5-8.5 5z"/></svg></button><span class="time"><b>1:52</b> / 3:12</span><span class="scrub"><span class="scrub__fill"></span></span></div>
+        </section>
+        <section class="versions">
+          <div class="versions__h">Bounces · newest first</div>
+          <div class="ver ver--on">
+            <span class="av" style="background:#378ADD">M</span><div class="ver__meta"><div class="ver__who">Mike</div><div class="ver__when">today · 14:20</div></div><div class="ver__msg">Tighter bass, pulled the reverb back</div>
+            <div class="ver__actions">
+              <button class="ver__ver" data-go="workshop"><svg viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> New version</button>
+              <div class="popwrap"><button class="ver__share" data-pop aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button>
+                <div class="menu sharepop pop"><div class="sharepop__t">Share this mix</div><div class="sharepop__s">Anyone with the link can listen — no account needed.</div><div class="sharepop__link"><span class="url">ensemble.app/m/bridge-j3x8k2</span><button class="copybtn"><svg viewBox="0 0 16 16"><path d="M6.5 9.5a3 3 0 0 0 4 0l2-2a3 3 0 0 0-4-4l-1 1M9.5 6.5a3 3 0 0 0-4 0l-2 2a3 3 0 0 0 4 4l1-1"/></svg> Copy link</button></div></div>
+              </div>
+              <div class="popwrap"><button class="ver__dl" data-pop aria-label="Download"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button>
+                <div class="menu dlmenu pop"><button><svg viewBox="0 0 16 16"><path d="M1.5 8h1.6l1.5-3.8 2.6 7.2 2-5.2 1.4 3.3H14.5"/></svg> Download mix <span>stereo</span></button><button><svg viewBox="0 0 16 16"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg> Download stems <span>8 tracks</span></button></div>
+              </div>
+            </div>
+          </div>
+          <div class="ver">
+            <span class="av" style="background:#7F77DD">S</span><div class="ver__meta"><div class="ver__who">Stan</div><div class="ver__when">17 Jul · 21:05</div></div><div class="ver__msg">New drum take in the chorus</div>
+            <div class="ver__actions">
+              <div class="popwrap"><button class="ver__ver" data-pop><svg viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> New version</button>
+                <div class="menu confpop pop"><div class="confpop__t">Make a version of Stan's mix?</div><div class="confpop__s">This opens the mix in your workshop. Edit it, then push it back — it lands as a version under this mix.</div><div class="confpop__foot"><button class="ghost" data-close>Cancel</button><button class="go" data-go="workshop">Open in workshop</button></div></div>
+              </div>
+              <button class="ver__share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button>
+              <button class="ver__dl" aria-label="Download"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button>
+            </div>
+          </div>
+          <div class="ver ver--sub"><span class="av" style="background:#378ADD">M</span><div class="ver__meta"><div class="ver__who">Mike's version</div><div class="ver__when">2h ago</div></div><div class="ver__msg">Tightened the bridge, quieter hats</div><div class="ver__actions"><button class="ver__share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button><button class="ver__dl"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button></div></div>
+          <div class="ver ver--sub is-last"><span class="av" style="background:#1D9E75">T</span><div class="ver__meta"><div class="ver__who">Timon's version</div><div class="ver__when">yesterday</div></div><div class="ver__msg">Redid the guitar in the chorus</div><div class="ver__actions"><button class="ver__share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button><button class="ver__dl"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button></div></div>
+          <div class="ver">
+            <span class="av" style="background:#D85A30">F</span><div class="ver__meta"><div class="ver__who">Fagan</div><div class="ver__when">15 Jul · 09:30</div></div><div class="ver__msg">First full band pass</div>
+            <div class="ver__actions"><button class="ver__ver" data-go="workshop"><svg viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> New version</button><button class="ver__share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button><button class="ver__dl"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button></div>
+          </div>
+        </section>
+      </main>
+      <aside class="cpanel">
+        <div class="cpanel__ctx">Comments on <b>Mike's mix</b> — they change with the mix</div>
+        <div class="cpanel__h"><span class="lbl">First chorus</span><span class="at">1:52</span></div>
+        <div class="thread">
+          <div class="cmt"><span class="av" style="background:#1D9E75">T</span><div><div class="cmt__top"><span class="cmt__n">Timon</span><span class="cmt__t">2h ago</span></div><div class="cmt__x">Love this drum fill — worth keeping in the next mix?</div><span class="to">To <span class="av" style="background:#378ADD">M</span> Mike · <span class="av" style="background:#7F77DD">S</span> Stan</span></div></div>
+          <div class="cmt reply"><span class="av" style="background:#378ADD">M</span><div><div class="cmt__top"><span class="cmt__n">Mike</span><span class="cmt__t">1h ago</span></div><div class="cmt__x">Agreed — kept it and tucked the reverb. That's this version.</div></div></div>
+        </div>
+        <div class="cpanel__reply"><div class="replybox">Reply…</div><div class="replybox__foot"><span class="chip"><span class="av" style="background:#1D9E75">T</span> Timon</span><span class="chip"><span class="av" style="background:#7F77DD">S</span> Stan</span><button class="send">Send</button></div></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================== BAND ===================== -->
+  <div class="view" id="view-band">
+    <header class="topbar">
+      <svg class="logo" viewBox="0 0 24 24" data-go="songs" aria-label="Home"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="7" y="5" width="3" height="14" rx="1"/><rect x="12" y="2" width="3" height="20" rx="1"/><rect x="17" y="7" width="3" height="10" rx="1"/></svg>
+      <span class="brand">The Remotes</span>
+      <div class="nav"><button data-go="songs">Songs</button><button class="is-on">Band</button></div>
+      <div class="me"><span class="me__n">Mike</span><span class="av" style="background:#378ADD">M</span></div>
+    </header>
+    <div class="page">
+      <p class="eyebrow">Band settings</p>
+      <h1 class="h1">The Remotes</h1>
+      <section class="card">
+        <div class="card__h"><h2>Band</h2></div>
+        <div class="band">
+          <div class="band__ava">TR<button class="change" aria-label="Change band picture"><svg viewBox="0 0 16 16"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h1L5.5 2.5h5L11.5 4h1A1.5 1.5 0 0 1 14 5.5v6A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5z"/><circle cx="8" cy="8.2" r="2.2"/></svg></button></div>
+          <div class="band__fields"><div class="field"><label>Band name</label><input value="The Remotes"></div><div class="field"><label>Genre (optional)</label><input value="Indie · post-rock"></div></div>
+        </div>
+        <div class="card__meta">4 members · you own this band space</div>
+      </section>
+      <section class="card">
+        <div class="card__h"><h2>Members</h2><span class="count">4 · 1 invited</span></div>
+        <div class="invite"><input placeholder="name@email.com"><select><option>Instrument</option><option>Bass</option><option>Drums</option><option>Guitar</option><option>Keys</option><option>Vocals</option></select><button class="send">Send invite</button></div>
+        <div class="invitelink"><span>or share a link</span><code>ensemble.app/join/the-remotes-9f2a</code><button class="copy"><svg viewBox="0 0 16 16"><path d="M6.5 9.5a3 3 0 0 0 4 0l2-2a3 3 0 0 0-4-4l-1 1M9.5 6.5a3 3 0 0 0-4 0l-2 2a3 3 0 0 0 4 4l1-1"/></svg> Copy</button></div>
+        <div class="roster">
+          <div class="member"><span class="av" style="background:#378ADD">M</span><div class="member__id"><div class="member__n">Mike <span class="youtag">You</span></div><div class="member__inst">Bass</div></div><div class="member__email">mike@email.com</div><span class="role role--owner">Owner</span><div class="mm"><button class="mm__btn"><svg viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button></div></div>
+          <div class="member"><span class="av" style="background:#7F77DD">S</span><div class="member__id"><div class="member__n">Stan</div><div class="member__inst">Drums</div></div><div class="member__email">stan@email.com</div><span class="role role--member">Member</span><div class="mm"><button class="mm__btn"><svg viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button></div></div>
+          <div class="member"><span class="av" style="background:#1D9E75">T</span><div class="member__id"><div class="member__n">Timon</div><div class="member__inst">Guitar</div></div><div class="member__email">timon@email.com</div><span class="role role--member">Member</span><div class="mm"><button class="mm__btn"><svg viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button></div></div>
+          <div class="member"><span class="av" style="background:#D85A30">F</span><div class="member__id"><div class="member__n">Fagan</div><div class="member__inst">Keys &amp; Vocals</div></div><div class="member__email">fagan@email.com</div><span class="role role--member">Member</span>
+            <div class="mm popwrap"><button class="mm__btn" data-pop><svg viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+              <div class="menu mmenu pop"><button><svg viewBox="0 0 16 16"><path d="M4 12h8M6 9l6-6 2 2-6 6H6z"/></svg> Change instrument</button><button><svg viewBox="0 0 16 16"><path d="M8 2l1.8 3.9 4.2.5-3 3 .8 4.1L8 11.6 4.2 13.5l.8-4.1-3-3 4.2-.5z"/></svg> Make owner</button><hr><button class="danger"><svg viewBox="0 0 16 16"><path d="M4 5h8M6 5V3h4v2M5 5l1 8h4l1-8"/></svg> Remove from band</button></div>
+            </div>
+          </div>
+          <div class="member member--pending"><span class="av"><svg viewBox="0 0 16 16"><path d="M2 4.5h12v8H2zM2 5l6 4 6-4"/></svg></span><div class="member__id"><div class="member__n">jamie@email.com</div><div class="member__inst">Invited 2 days ago</div></div><div class="member__email"></div><span class="role role--pending">Pending</span><div class="pendactions"><button>Resend</button><button>Cancel</button></div></div>
+        </div>
+      </section>
+      <section class="card danger-zone"><div class="card__h"><h2>Leave band</h2></div><div class="dz-row"><p>Ownership passes to another member when you leave.</p><button class="btn-danger">Leave The Remotes</button></div></section>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  (function () {
+    var proto = document.querySelector('.proto');
+    function closePops () { proto.querySelectorAll('.pop.is-open').forEach(function (p) { p.classList.remove('is-open'); }); }
+    function show (view) {
+      proto.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('is-active', v.id === 'view-' + view); });
+      closePops();
+      drawView();
+      var active = proto.querySelector('.view.is-active');
+      if (active) active.scrollTop = 0;
+    }
+    proto.addEventListener('click', function (e) {
+      var go = e.target.closest('[data-go]');
+      if (go) { e.preventDefault(); show(go.getAttribute('data-go')); return; }
+      if (e.target.closest('[data-close]')) { closePops(); return; }
+      var trig = e.target.closest('[data-pop]');
+      if (trig) {
+        e.preventDefault();
+        var wrap = trig.closest('.popwrap');
+        var pop = wrap && wrap.querySelector('.pop');
+        var wasOpen = pop && pop.classList.contains('is-open');
+        closePops();
+        if (pop && !wasOpen) pop.classList.add('is-open');
+        return;
+      }
+      if (e.target.closest('.pop')) return;
+      closePops();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePops(); });
+
+    function drawWave (c) {
+      var css = getComputedStyle(proto);
+      var seed = parseInt(c.getAttribute('data-seed') || '1', 10);
+      var r = c.getBoundingClientRect();
+      if (r.width < 4) return;
+      var dpr = window.devicePixelRatio || 1;
+      var w = Math.max(16, Math.round(r.width)), h = Math.max(14, Math.round(r.height));
+      c.width = w * dpr; c.height = h * dpr;
+      var ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+      var local = c.closest('.region--local') || c.closest('.comp');
+      ctx.fillStyle = (css.getPropertyValue(local ? '--accent' : '--wave') || '#889').trim();
+      var mid = h / 2, step = 3, bw = 2, x = 0, i = 0;
+      while (x < w) {
+        var s = Math.sin((i + seed) * 0.7) * Math.cos((i + seed) * 0.31) + Math.sin((i + seed) * 1.9) * 0.4;
+        var env = 0.4 + 0.6 * Math.sin((x / w) * Math.PI);
+        var amp = Math.min(mid - 1, (Math.abs(s) * 0.6 + 0.1) * mid * env * 1.6);
+        ctx.fillRect(x, mid - amp, bw, amp * 2);
+        x += step; i++;
+      }
+    }
+    function drawView () {
+      requestAnimationFrame(function () {
+        var active = proto.querySelector('.view.is-active');
+        if (active) active.querySelectorAll('canvas').forEach(drawWave);
+      });
+    }
+    if (document.readyState === 'complete') drawView();
+    else window.addEventListener('load', drawView);
+    window.addEventListener('resize', drawView);
+    try {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawView);
+      new MutationObserver(drawView).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    } catch (e) {}
+    try {
+      var mids = [0.62, 0.55, 0.5, 0.68, 0.46], mi = 0;
+      proto.querySelectorAll('#view-workshop .strip').forEach(function (strip) {
+        if (strip.querySelector('.strip__meter')) return;
+        var mix = strip.querySelector('.strip__mix'); if (!mix) return;
+        var lvl = strip.querySelector('.tb--m.is-on') ? 0.06 : (strip.querySelector('.tb--r.is-armed') ? 0.9 : mids[(mi++) % mids.length]);
+        var meter = document.createElement('div'); meter.className = 'strip__meter';
+        var bar = document.createElement('span'); bar.className = 'meter';
+        for (var i = 0; i < 16; i++) { var s = document.createElement('span'); var pos = (i + 1) / 16; if (pos <= lvl) s.className = pos > 0.88 ? 'on hi' : (pos > 0.7 ? 'on mid' : 'on'); bar.appendChild(s); }
+        meter.appendChild(bar); mix.after(meter);
+      });
+    } catch (e) {}
+  })();
+</script>
+
+</body>
+</html>

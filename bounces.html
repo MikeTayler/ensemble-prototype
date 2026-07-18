@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble — Bounces</title>
+<style>
+  .frame {
+    --bg: #E9EDEE; --chrome: #FFFFFF; --panel: #E4E9EB; --line: #D7DCDF; --line-soft: #E4E8EA;
+    --ink: #1A1E22; --ink-soft: #525A61; --ink-faint: #838B92;
+    --accent: #9A6410; --accent-btn: #E0A34A; --accent-btn-ink: #3E2905; --accent-tint: #F3E7D2;
+    --live: #0E8C7A; --live-tint: #DBEFEA; --wave: #93AAA6;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Menlo", "Cascadia Code", monospace;
+    --font-brand: "Iowan Old Style", "Charter", Palatino, Georgia, serif;
+    background: var(--bg); color: var(--ink); font-family: var(--font-body);
+    border-radius: 14px; overflow-x: auto; padding: 1px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .frame {
+      --bg: #0E1315; --chrome: #171D21; --panel: #0F1519; --line: #2A3236; --line-soft: #222A2E;
+      --ink: #E8ECEE; --ink-soft: #A2AAB0; --ink-faint: #6C757B;
+      --accent: #E6A94D; --accent-btn: #E0A34A; --accent-btn-ink: #2A1B04; --accent-tint: #2A2418;
+      --live: #35C4AC; --live-tint: #14322E; --wave: #4E6864;
+    }
+  }
+  :root[data-theme="dark"] .frame {
+    --bg: #0E1315; --chrome: #171D21; --panel: #0F1519; --line: #2A3236; --line-soft: #222A2E;
+    --ink: #E8ECEE; --ink-soft: #A2AAB0; --ink-faint: #6C757B;
+    --accent: #E6A94D; --accent-btn: #E0A34A; --accent-btn-ink: #2A1B04; --accent-tint: #2A2418;
+    --live: #35C4AC; --live-tint: #14322E; --wave: #4E6864;
+  }
+  :root[data-theme="light"] .frame {
+    --bg: #E9EDEE; --chrome: #FFFFFF; --panel: #E4E9EB; --line: #D7DCDF; --line-soft: #E4E8EA;
+    --ink: #1A1E22; --ink-soft: #525A61; --ink-faint: #838B92;
+    --accent: #9A6410; --accent-btn: #E0A34A; --accent-btn-ink: #3E2905; --accent-tint: #F3E7D2;
+    --live: #0E8C7A; --live-tint: #DBEFEA; --wave: #93AAA6;
+  }
+
+  .frame * { box-sizing: border-box; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .app { min-width: 840px; position: relative; display: flex; flex-direction: column; }
+  .app :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .av { border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; flex: none; }
+
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: var(--chrome); border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; }
+  .workspace { display: flex; align-items: center; gap: 11px; }
+  .logo { width: 22px; height: 22px; flex: none; }
+  .logo rect { fill: var(--accent); }
+  .song { font-family: var(--font-brand); font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+  .tabs { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 3px; margin-left: 4px; }
+  .tabs button { border: none; background: none; color: var(--ink-soft); font-size: 0.82rem; padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+  .tabs button.is-on { background: var(--chrome); color: var(--ink); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  .right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .presence { display: flex; align-items: center; gap: 9px; }
+  .stack { display: flex; }
+  .stack .av { width: 30px; height: 30px; font-size: 0.78rem; margin-left: -8px; border: 2px solid var(--chrome); }
+  .stack .av:first-child { margin-left: 0; }
+  .plabel { font-size: 0.76rem; color: var(--live); font-weight: 500; white-space: nowrap; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; border-radius: 8px; padding: 8px 13px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .btn--primary { background: var(--accent-btn); border-color: var(--accent-btn); color: var(--accent-btn-ink); font-weight: 500; }
+
+  .body { display: grid; grid-template-columns: 1fr 306px; }
+  .main { padding: 18px 18px 230px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .cpanel { border-left: 1px solid var(--line); background: var(--chrome); display: flex; flex-direction: column; min-width: 0; }
+
+  .player { border: 1px solid var(--line); border-radius: 12px; background: var(--chrome); padding: 16px; }
+  .player__head { display: flex; align-items: center; gap: 11px; }
+  .player__who { min-width: 0; }
+  .player__t { font-size: 0.95rem; font-weight: 500; }
+  .player__t .cur { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-tint); border-radius: 4px; padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+  .player__msg { font-size: 0.82rem; color: var(--ink-soft); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ab { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .ab__lbl { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+  .ab button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); border-radius: 7px; padding: 5px 9px; font-size: 0.76rem; cursor: pointer; }
+  .ab button .av { width: 17px; height: 17px; font-size: 0.56rem; }
+  .ab button.is-on { border-color: var(--accent); color: var(--ink); background: var(--accent-tint); }
+
+  .stage { position: relative; margin-top: 14px; height: 104px; border-radius: 8px; background: color-mix(in srgb, var(--wave) 12%, var(--bg)); border: 1px solid var(--line-soft); overflow: hidden; }
+  .stage canvas { width: 100%; height: 100%; display: block; }
+  .stage .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); left: 58%; z-index: 3; }
+  .pin { position: absolute; top: 6px; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50% 50% 50% 3px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.64rem; font-weight: 600; z-index: 4; cursor: pointer; border: 2px solid var(--chrome); }
+  .pin.is-on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 40%, transparent); }
+
+  .transport { display: flex; align-items: center; gap: 12px; margin-top: 13px; }
+  .play { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--accent-btn); color: var(--accent-btn-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .play svg { width: 15px; height: 15px; fill: currentColor; }
+  .time { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .time b { color: var(--ink); font-weight: 500; }
+  .scrub { flex: 1; height: 4px; border-radius: 2px; background: var(--line); position: relative; }
+  .scrub__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 58%; background: var(--accent); border-radius: 2px; }
+
+  .versions { border: 1px solid var(--line); border-radius: 12px; background: var(--chrome); }
+  .versions__h { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); padding: 12px 16px 8px; }
+  .ver { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line-soft); cursor: pointer; }
+  .ver:hover { background: var(--bg); }
+  .ver--on { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
+  .ver--on:hover { background: var(--accent-tint); }
+  .ver .av { width: 30px; height: 30px; font-size: 0.76rem; }
+  .ver__meta { flex: none; width: 128px; }
+  .ver__who { font-size: 0.88rem; font-weight: 500; }
+  .ver__when { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-faint); margin-top: 1px; }
+  .ver__msg { flex: 1; min-width: 0; font-size: 0.86rem; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ver__play { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .ver__play svg { width: 12px; height: 12px; fill: currentColor; }
+  .ver--on .ver__play { border-color: var(--accent); color: var(--accent); }
+  .ver__actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .ver__dl, .ver__share { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .ver__dl:hover, .ver__share:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .ver__dl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .ver__share svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dlwrap { position: relative; display: flex; }
+  .dlmenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; background: var(--chrome); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px -12px rgba(0,0,0,0.5); padding: 5px; width: 196px; }
+  .dlmenu button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: none; padding: 8px 10px; border-radius: 6px; font-size: 0.85rem; color: var(--ink); cursor: pointer; }
+  .dlmenu button:hover { background: var(--bg); }
+  .dlmenu button span { margin-left: auto; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.04em; color: var(--ink-faint); }
+  .dlmenu svg { width: 15px; height: 15px; fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .sharewrap { position: relative; display: flex; }
+  .sharepop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 21; background: var(--chrome); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px -12px rgba(0,0,0,0.5); padding: 13px; width: 246px; }
+  .sharepop__t { font-size: 0.9rem; font-weight: 500; }
+  .sharepop__s { font-size: 0.76rem; color: var(--ink-faint); margin-top: 2px; }
+  .sharepop__link { display: flex; gap: 7px; margin-top: 11px; align-items: center; }
+  .sharepop__link .url { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); background: var(--bg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sharepop__link .copybtn { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 7px; padding: 7px 12px; font-size: 0.8rem; font-weight: 500; cursor: pointer; flex: none; }
+  .sharepop__link .copybtn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ver__ver { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 15px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font-size: 0.76rem; cursor: pointer; flex: none; white-space: nowrap; }
+  .ver__ver:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .ver__ver svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .ver__ver b { color: var(--ink); font-weight: 500; }
+  .verwrap { position: relative; display: flex; }
+  .verpop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 22; background: var(--chrome); border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 14px 38px -14px rgba(0,0,0,0.5); padding: 8px; width: 272px; }
+  .verpop__t { font-size: 0.88rem; font-weight: 500; padding: 4px 6px 0; }
+  .verpop__s { font-size: 0.74rem; color: var(--ink-faint); padding: 2px 6px 8px; line-height: 1.4; }
+  .verrow { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; background: none; border: none; padding: 8px; border-radius: 8px; cursor: pointer; color: var(--ink); }
+  .verrow:hover { background: var(--bg); }
+  .vav { width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 0.62rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .verrow__t { font-size: 0.84rem; flex: 1; min-width: 0; }
+  .verrow__w { font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink-faint); }
+  .verrow__go { width: 13px; height: 13px; fill: none; stroke: var(--ink-faint); stroke-width: 1.8; flex: none; }
+  .verpop__new { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; margin-top: 6px; padding: 9px; border: none; border-top: 1px solid var(--line-soft); background: none; color: var(--accent); font-size: 0.82rem; font-weight: 500; cursor: pointer; }
+  .verpop__new svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .ver--sub { padding-left: 48px; position: relative; }
+  .ver--sub .av { width: 26px; height: 26px; font-size: 0.7rem; }
+  .ver--sub::before { content: ""; position: absolute; left: 27px; top: 0; height: 100%; width: 1.5px; background: var(--line); }
+  .ver--sub.is-last::before { height: 50%; }
+  .ver--sub::after { content: ""; position: absolute; left: 27px; top: 50%; width: 13px; height: 1.5px; background: var(--line); }
+  .ver--sub .ver__who { font-weight: 400; color: var(--ink-soft); }
+  .confwrap { position: relative; display: flex; }
+  .confpop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 22; background: var(--chrome); border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 14px 38px -14px rgba(0,0,0,0.5); padding: 14px; width: 266px; }
+  .confpop__t { font-size: 0.9rem; font-weight: 500; }
+  .confpop__s { font-size: 0.78rem; color: var(--ink-faint); margin-top: 4px; line-height: 1.45; }
+  .confpop__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 13px; }
+  .confpop .ghost { border: none; background: none; color: var(--ink-soft); font-size: 0.82rem; cursor: pointer; padding: 7px 10px; border-radius: 7px; }
+  .confpop .ghost:hover { background: var(--bg); }
+  .confpop .go { background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 7px; padding: 7px 13px; font-size: 0.82rem; font-weight: 500; cursor: pointer; }
+
+  .cpanel__ctx { font-size: 0.72rem; color: var(--ink-faint); padding: 13px 16px 0; }
+  .cpanel__ctx b { color: var(--ink-soft); font-weight: 500; }
+  .cpanel__h { display: flex; align-items: baseline; gap: 8px; padding: 4px 16px 12px; border-bottom: 1px solid var(--line); }
+  .cpanel__h .lbl { font-size: 0.95rem; font-weight: 500; }
+  .cpanel__h .at { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); }
+  .thread { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+  .cmt { display: flex; gap: 10px; }
+  .cmt.reply { margin-left: 22px; }
+  .cmt .av { width: 28px; height: 28px; font-size: 0.72rem; }
+  .cmt__b { min-width: 0; }
+  .cmt__top { display: flex; align-items: baseline; gap: 7px; }
+  .cmt__n { font-size: 0.85rem; font-weight: 500; }
+  .cmt__t { font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink-faint); }
+  .cmt__x { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.5; margin-top: 2px; }
+  .to { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 0.72rem; color: var(--live); background: var(--live-tint); border-radius: 5px; padding: 2px 7px; }
+  .to .av { width: 15px; height: 15px; font-size: 0.5rem; }
+  .cpanel__reply { border-top: 1px solid var(--line); padding: 12px; }
+  .replybox { border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; font-size: 0.84rem; color: var(--ink-faint); background: var(--bg); }
+  .replybox__foot { display: flex; align-items: center; gap: 7px; margin-top: 9px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--ink-soft); background: var(--chrome); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px 2px 3px; }
+  .chip .av { width: 16px; height: 16px; font-size: 0.5rem; }
+  .send { margin-left: auto; background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.8rem; font-weight: 500; cursor: pointer; }
+
+  .pushpop { position: absolute; top: 56px; right: 14px; z-index: 20; width: 320px; background: var(--chrome); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 40px -14px rgba(0,0,0,0.5); padding: 14px; }
+  .pushpop::before { content: ""; position: absolute; top: -7px; right: 40px; width: 12px; height: 12px; background: var(--chrome); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
+  .pushpop__t { font-size: 0.92rem; font-weight: 500; }
+  .pushpop__s { font-size: 0.76rem; color: var(--ink-faint); margin: 3px 0 10px; }
+  .pushpop textarea { width: 100%; height: 62px; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font-family: var(--font-body); font-size: 0.84rem; color: var(--ink); background: var(--bg); }
+  .pushpop textarea:focus { outline: none; border-color: var(--accent); }
+  .pushpop__foot { display: flex; align-items: center; gap: 8px; margin-top: 11px; }
+  .pushpop__hint { font-size: 0.72rem; color: var(--ink-faint); display: inline-flex; align-items: center; gap: 6px; }
+  .pushpop__hint .d { width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
+  .pushpop .actions { margin-left: auto; display: flex; gap: 7px; }
+  .pushpop .ghost { border: none; background: none; color: var(--ink-soft); font-size: 0.82rem; cursor: pointer; padding: 6px 8px; }
+  .pushpop .go { background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 7px; padding: 6px 13px; font-size: 0.82rem; font-weight: 500; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <h2 class="sr-only">Mockup of the Ensemble Bounces: the shared space for a song's pushed stereo mixes. An A/B player plays the current mix with pinned comments on its waveform; a version list shows each push with its author, time and commit-style message; a comments panel on the right holds a directed, threaded discussion; and a push dialog shows the optional message that accompanies a push.</h2>
+  <div class="app">
+
+    <header class="topbar">
+      <div class="workspace">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="7" y="5" width="3" height="14" rx="1"/><rect x="12" y="2" width="3" height="20" rx="1"/><rect x="17" y="7" width="3" height="10" rx="1"/></svg>
+        <button class="song" style="background:none;border:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--ink);">Bridge idea <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="var(--ink-faint)" stroke-width="1.6"><path d="M2 4l3 3 3-3"/></svg></button>
+        <div class="tabs" role="tablist">
+          <button role="tab">Workshop</button>
+          <button role="tab" class="is-on" aria-selected="true">Bounces</button>
+        </div>
+      </div>
+      <div class="right">
+        <div class="presence">
+          <div class="stack">
+            <span class="av" style="background:#7F77DD">S</span>
+            <span class="av" style="background:#1D9E75">T</span>
+            <span class="av" style="background:#D85A30">F</span>
+          </div>
+          <span class="plabel">3 live</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="body">
+      <main class="main">
+
+        <section class="player" aria-label="Now playing">
+          <div class="player__head">
+            <span class="av" style="background:#378ADD; width:38px; height:38px; font-size:0.9rem">M</span>
+            <div class="player__who">
+              <div class="player__t">Mike's mix</div>
+              <div class="player__msg">“Tighter bass, pulled the reverb back”</div>
+            </div>
+          </div>
+
+          <div class="stage">
+            <canvas data-seed="88"></canvas>
+            <span class="pin" style="left:30%; background:#D85A30" title="Fagan">F</span>
+            <span class="pin is-on" style="left:58%; background:#1D9E75" title="Timon">T</span>
+            <span class="pin" style="left:80%; background:#7F77DD" title="Stan">S</span>
+            <span class="playhead"></span>
+          </div>
+
+          <div class="transport">
+            <button class="play" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4.5 3l8.5 5-8.5 5z"/></svg></button>
+            <span class="time"><b>1:52</b> / 3:12</span>
+            <span class="scrub"><span class="scrub__fill"></span></span>
+          </div>
+        </section>
+
+        <section class="versions" aria-label="Mixes">
+          <div class="versions__h">Bounces · newest first</div>
+
+          <div class="ver ver--on">
+            <span class="av" style="background:#378ADD">M</span>
+            <div class="ver__meta"><div class="ver__who">Mike</div><div class="ver__when">today · 14:20</div></div>
+            <div class="ver__msg">Tighter bass, pulled the reverb back</div>
+            <div class="ver__actions">
+              <button class="ver__ver" aria-label="Make a version — opens in the workshop"><svg viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> New version</button>
+              <button class="ver__share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button>
+              <button class="ver__dl" aria-label="Download"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button>
+            </div>
+          </div>
+
+          <div class="ver">
+            <span class="av" style="background:#7F77DD">S</span>
+            <div class="ver__meta"><div class="ver__who">Stan</div><div class="ver__when">17 Jul · 21:05</div></div>
+            <div class="ver__msg">New drum take in the chorus</div>
+            <div class="ver__actions">
+              <button class="ver__ver" aria-label="Make a version — opens in the workshop"><svg viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> New version</button>
+              <button class="ver__share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button>
+              <button class="ver__dl" aria-label="Download"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button>
+            </div>
+          </div>
+          <div class="ver ver--sub">
+            <span class="av" style="background:#378ADD">M</span>
+            <div class="ver__meta"><div class="ver__who">Mike's version</div><div class="ver__when">2h ago</div></div>
+            <div class="ver__msg">Tightened the bridge, quieter hats</div>
+            <div class="ver__actions">
+              <button class="ver__share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button>
+              <button class="ver__dl" aria-label="Download"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button>
+            </div>
+          </div>
+          <div class="ver ver--sub is-last">
+            <span class="av" style="background:#1D9E75">T</span>
+            <div class="ver__meta"><div class="ver__who">Timon's version</div><div class="ver__when">yesterday</div></div>
+            <div class="ver__msg">Redid the guitar in the chorus</div>
+            <div class="ver__actions">
+              <button class="ver__share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button>
+              <button class="ver__dl" aria-label="Download"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button>
+            </div>
+          </div>
+
+          <div class="ver">
+            <span class="av" style="background:#D85A30">F</span>
+            <div class="ver__meta"><div class="ver__who">Fagan</div><div class="ver__when">15 Jul · 09:30</div></div>
+            <div class="ver__msg">First full band pass</div>
+            <div class="ver__actions">
+              <div class="confwrap">
+                <button class="ver__ver" aria-label="Make a version — opens in the workshop"><svg viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> New version</button>
+                <div class="confpop" role="dialog" aria-label="Make a version">
+                  <div class="confpop__t">Make a version of Fagan's mix?</div>
+                  <div class="confpop__s">This opens the mix in your workshop. Edit it, then push it back — it lands as a version under this mix.</div>
+                  <div class="confpop__foot"><button class="ghost">Cancel</button><button class="go">Open in workshop</button></div>
+                </div>
+              </div>
+              <button class="ver__share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg></button>
+              <button class="ver__dl" aria-label="Download"><svg viewBox="0 0 16 16"><path d="M8 3v7M5 7.5L8 10.5l3-3M3.5 13h9"/></svg></button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <aside class="cpanel" aria-label="Comments">
+        <div class="cpanel__ctx">Comments on <b>Mike's mix</b> — they change with the mix</div>
+        <div class="cpanel__h"><span class="lbl">First chorus</span><span class="at">1:52</span></div>
+        <div class="thread">
+          <div class="cmt">
+            <span class="av" style="background:#1D9E75">T</span>
+            <div class="cmt__b">
+              <div class="cmt__top"><span class="cmt__n">Timon</span><span class="cmt__t">2h ago</span></div>
+              <div class="cmt__x">Love this drum fill — worth keeping in the next mix?</div>
+              <span class="to">To <span class="av" style="background:#378ADD">M</span> Mike · <span class="av" style="background:#7F77DD">S</span> Stan</span>
+            </div>
+          </div>
+          <div class="cmt reply">
+            <span class="av" style="background:#378ADD">M</span>
+            <div class="cmt__b">
+              <div class="cmt__top"><span class="cmt__n">Mike</span><span class="cmt__t">1h ago</span></div>
+              <div class="cmt__x">Agreed — kept it and tucked the reverb. That's this version.</div>
+            </div>
+          </div>
+        </div>
+        <div class="cpanel__reply">
+          <div class="replybox">Reply…</div>
+          <div class="replybox__foot">
+            <span class="chip"><span class="av" style="background:#1D9E75">T</span> Timon</span>
+            <span class="chip"><span class="av" style="background:#7F77DD">S</span> Stan</span>
+            <button class="send">Send</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    var frame = document.querySelector('.frame');
+    var canvases = document.querySelectorAll('.frame canvas');
+    function wave(c) {
+      var css = getComputedStyle(frame);
+      var seed = parseInt(c.getAttribute('data-seed') || '1', 10);
+      var r = c.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
+      var w = Math.max(20, Math.round(r.width)), h = Math.max(16, Math.round(r.height));
+      c.width = w * dpr; c.height = h * dpr;
+      var ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+      ctx.fillStyle = (css.getPropertyValue('--wave') || '#889').trim();
+      var mid = h / 2, step = 3, bw = 2, x = 0, i = 0;
+      while (x < w) {
+        var s = Math.sin((i + seed) * 0.7) * Math.cos((i + seed) * 0.31) + Math.sin((i + seed) * 1.9) * 0.4;
+        var env = 0.4 + 0.6 * Math.sin((x / w) * Math.PI);
+        var amp = Math.min(mid - 1, (Math.abs(s) * 0.6 + 0.1) * mid * env * 1.7);
+        ctx.fillRect(x, mid - amp, bw, amp * 2);
+        x += step; i++;
+      }
+    }
+    function draw() { canvases.forEach(wave); }
+    if (document.readyState === 'complete') draw();
+    else window.addEventListener('load', draw);
+    window.addEventListener('resize', draw);
+    try {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+      new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    } catch (e) {}
+  })();
+</script>
+
+</body>
+</html>

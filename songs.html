@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble — Songs</title>
+<style>
+  .frame {
+    --bg: #E9EDEE; --chrome: #FFFFFF; --panel: #EEF1F2; --line: #D7DCDF; --line-soft: #E4E8EA;
+    --ink: #1A1E22; --ink-soft: #525A61; --ink-faint: #838B92;
+    --accent: #9A6410; --accent-btn: #E0A34A; --accent-btn-ink: #3E2905; --accent-tint: #F3E7D2;
+    --live: #0E8C7A; --live-tint: #DBEFEA; --wave: #93AAA6;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Menlo", "Cascadia Code", monospace;
+    --font-brand: "Iowan Old Style", "Charter", Palatino, Georgia, serif;
+    background: var(--panel); color: var(--ink); font-family: var(--font-body);
+    border-radius: 14px; overflow-x: auto;
+  }
+  @media (prefers-color-scheme: dark) {
+    .frame {
+      --bg: #0E1315; --chrome: #171D21; --panel: #101619; --line: #2A3236; --line-soft: #222A2E;
+      --ink: #E8ECEE; --ink-soft: #A2AAB0; --ink-faint: #6C757B;
+      --accent: #E6A94D; --accent-btn: #E0A34A; --accent-btn-ink: #2A1B04; --accent-tint: #2A2418;
+      --live: #35C4AC; --live-tint: #14322E; --wave: #4E6864;
+    }
+  }
+  :root[data-theme="dark"] .frame {
+    --bg: #0E1315; --chrome: #171D21; --panel: #101619; --line: #2A3236; --line-soft: #222A2E;
+    --ink: #E8ECEE; --ink-soft: #A2AAB0; --ink-faint: #6C757B;
+    --accent: #E6A94D; --accent-btn: #E0A34A; --accent-btn-ink: #2A1B04; --accent-tint: #2A2418;
+    --live: #35C4AC; --live-tint: #14322E; --wave: #4E6864;
+  }
+  :root[data-theme="light"] .frame {
+    --bg: #E9EDEE; --chrome: #FFFFFF; --panel: #EEF1F2; --line: #D7DCDF; --line-soft: #E4E8EA;
+    --ink: #1A1E22; --ink-soft: #525A61; --ink-faint: #838B92;
+    --accent: #9A6410; --accent-btn: #E0A34A; --accent-btn-ink: #3E2905; --accent-tint: #F3E7D2;
+    --live: #0E8C7A; --live-tint: #DBEFEA; --wave: #93AAA6;
+  }
+
+  .frame * { box-sizing: border-box; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .app { min-width: 760px; display: flex; flex-direction: column; }
+  .app :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .av { border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; flex: none; }
+
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: var(--chrome); border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; }
+  .logo { width: 22px; height: 22px; flex: none; }
+  .logo rect { fill: var(--accent); }
+  .brand { font-family: var(--font-brand); font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+  .nav { display: flex; gap: 2px; margin-left: 6px; }
+  .nav button { border: none; background: none; color: var(--ink-soft); font-size: 0.85rem; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  .nav button.is-on { background: var(--bg); color: var(--ink); font-weight: 500; }
+  .me { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .me .av { width: 30px; height: 30px; font-size: 0.78rem; }
+  .me__n { font-size: 0.85rem; color: var(--ink-soft); }
+
+  .page { padding: 28px 24px 56px; max-width: 860px; width: 100%; margin: 0 auto; }
+  .pagehead { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 22px; }
+  .pagehead h1 { font-family: var(--font-brand); font-size: 1.7rem; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+  .pagehead .count { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-faint); padding-bottom: 5px; }
+  .newbtn { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; background: var(--accent-btn); color: var(--accent-btn-ink); border: none; border-radius: 9px; padding: 10px 15px; font-size: 0.88rem; font-weight: 500; cursor: pointer; }
+  .newbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+  .songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .songcard { text-align: left; padding: 0; background: var(--chrome); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; }
+  .songcard:hover { border-color: var(--ink-faint); }
+  .songcard__wave { height: 62px; background: color-mix(in srgb, var(--wave) 9%, var(--chrome)); border-bottom: 1px solid var(--line-soft); position: relative; }
+  .songcard__wave canvas { width: 100%; height: 100%; display: block; opacity: 0.6; }
+  .songcard__live { position: absolute; top: 9px; right: 10px; display: inline-flex; align-items: center; gap: 6px; background: var(--chrome); border: 1px solid color-mix(in srgb, var(--live) 40%, var(--line)); border-radius: 999px; padding: 3px 9px 3px 7px; font-size: 0.7rem; color: var(--live); font-weight: 500; }
+  .songcard__live .d { width: 7px; height: 7px; border-radius: 50%; background: var(--live); }
+  @media (prefers-reduced-motion: no-preference) { .songcard__live .d { animation: pulse 1.9s ease-in-out infinite; } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 55%, transparent); } 50% { box-shadow: 0 0 0 4px transparent; } }
+  .songcard__body { padding: 14px 16px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .songcard__title { font-family: var(--font-brand); font-size: 1.18rem; font-weight: 600; letter-spacing: -0.01em; }
+  .songcard__meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); }
+  .songcard__meta .dim { color: var(--ink-faint); }
+  .songcard__foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line-soft); display: flex; align-items: center; gap: 8px; font-size: 0.79rem; color: var(--ink-faint); }
+  .songcard__foot .av { width: 20px; height: 20px; font-size: 0.6rem; }
+  .songcard__foot .who { color: var(--ink-soft); }
+  .songcard__foot .liven { color: var(--live); font-weight: 500; }
+
+  .newcard { border: 1px dashed var(--line); border-radius: 13px; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; color: var(--ink-faint); min-height: 158px; }
+  .newcard:hover { border-color: var(--accent); color: var(--accent); }
+  .newcard svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .newcard span { font-size: 0.88rem; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <h2 class="sr-only">Ensemble songs home for The Remotes: a grid of the band's songs, each showing track and mix counts and recent activity, with a button to start a new song. One song shows a bandmate working live.</h2>
+  <div class="app">
+
+    <header class="topbar">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="7" y="5" width="3" height="14" rx="1"/><rect x="12" y="2" width="3" height="20" rx="1"/><rect x="17" y="7" width="3" height="10" rx="1"/></svg>
+      <span class="brand">The Remotes</span>
+      <div class="nav" role="tablist">
+        <button role="tab" class="is-on" aria-selected="true">Songs</button>
+        <button role="tab">Band</button>
+      </div>
+      <div class="me">
+        <span class="me__n">Mike</span>
+        <span class="av" style="background:#378ADD">M</span>
+      </div>
+    </header>
+
+    <div class="page">
+      <div class="pagehead">
+        <h1>Songs</h1>
+        <span class="count">4 songs</span>
+        <button class="newbtn"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg> New song</button>
+      </div>
+
+      <div class="songs">
+
+        <button class="songcard">
+          <div class="songcard__wave">
+            <canvas data-seed="7"></canvas>
+            <span class="songcard__live"><span class="d"></span> live</span>
+          </div>
+          <div class="songcard__body">
+            <div class="songcard__title">Bridge idea</div>
+            <div class="songcard__meta">6 tracks <span class="dim">·</span> 3 mixes</div>
+            <div class="songcard__foot"><span class="av" style="background:#1D9E75">T</span> <span class="liven">Timon editing now</span></div>
+          </div>
+        </button>
+
+        <button class="songcard">
+          <div class="songcard__wave"><canvas data-seed="22"></canvas></div>
+          <div class="songcard__body">
+            <div class="songcard__title">Verse two</div>
+            <div class="songcard__meta">4 tracks <span class="dim">·</span> 1 mix</div>
+            <div class="songcard__foot"><span class="av" style="background:#7F77DD">S</span> updated yesterday <span class="who">· Stan</span></div>
+          </div>
+        </button>
+
+        <button class="songcard">
+          <div class="songcard__wave"><canvas data-seed="44"></canvas></div>
+          <div class="songcard__body">
+            <div class="songcard__title">Slow one</div>
+            <div class="songcard__meta">3 tracks <span class="dim">·</span> <span class="dim">no mixes yet</span></div>
+            <div class="songcard__foot"><span class="av" style="background:#378ADD">M</span> updated 3 days ago <span class="who">· you</span></div>
+          </div>
+        </button>
+
+        <button class="songcard">
+          <div class="songcard__wave"><canvas data-seed="12"></canvas></div>
+          <div class="songcard__body">
+            <div class="songcard__title">Untitled jam</div>
+            <div class="songcard__meta">2 tracks <span class="dim">·</span> <span class="dim">no mixes yet</span></div>
+            <div class="songcard__foot"><span class="av" style="background:#D85A30">F</span> updated last week <span class="who">· Fagan</span></div>
+          </div>
+        </button>
+
+        <button class="newcard">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New song</span>
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var frame = document.querySelector('.frame');
+    var canvases = document.querySelectorAll('.frame canvas');
+    function wave(c) {
+      var css = getComputedStyle(frame);
+      var seed = parseInt(c.getAttribute('data-seed') || '1', 10);
+      var r = c.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
+      var w = Math.max(20, Math.round(r.width)), h = Math.max(16, Math.round(r.height));
+      c.width = w * dpr; c.height = h * dpr;
+      var ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+      ctx.fillStyle = (css.getPropertyValue('--wave') || '#889').trim();
+      var mid = h / 2, step = 3, bw = 2, x = 0, i = 0;
+      while (x < w) {
+        var s = Math.sin((i + seed) * 0.7) * Math.cos((i + seed) * 0.31) + Math.sin((i + seed) * 1.9) * 0.4;
+        var env = 0.4 + 0.6 * Math.sin((x / w) * Math.PI);
+        var amp = Math.min(mid - 1, (Math.abs(s) * 0.6 + 0.1) * mid * env * 1.5);
+        ctx.fillRect(x, mid - amp, bw, amp * 2);
+        x += step; i++;
+      }
+    }
+    function draw() { canvases.forEach(wave); }
+    if (document.readyState === 'complete') draw();
+    else window.addEventListener('load', draw);
+    window.addEventListener('resize', draw);
+    try {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+      new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    } catch (e) {}
+  })();
+</script>
+
+</body>
+</html>

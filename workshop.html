@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble — Workshop</title>
+<style>
+  .frame {
+    --bg: #E9EDEE; --chrome: #FFFFFF; --panel: #E4E9EB; --line: #D7DCDF; --line-soft: #E4E8EA;
+    --ink: #1A1E22; --ink-soft: #525A61; --ink-faint: #838B92;
+    --accent: #9A6410; --accent-btn: #E0A34A; --accent-btn-ink: #3E2905; --accent-tint: #F3E7D2;
+    --live: #0E8C7A; --rec: #C6402F; --wave: #93AAA6;
+    --gold: #D8A21C; --gold-ink: #3F3006; --blue: #3B7DC4;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Menlo", "Cascadia Code", monospace;
+    --font-brand: "Iowan Old Style", "Charter", Palatino, Georgia, serif;
+    --strip: 300px;
+    background: var(--bg); color: var(--ink); font-family: var(--font-body);
+    border-radius: 14px; overflow-x: auto; padding: 1px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .frame {
+      --bg: #0E1315; --chrome: #171D21; --panel: #0F1519; --line: #2A3236; --line-soft: #222A2E;
+      --ink: #E8ECEE; --ink-soft: #A2AAB0; --ink-faint: #6C757B;
+      --accent: #E6A94D; --accent-btn: #E0A34A; --accent-btn-ink: #2A1B04; --accent-tint: #2A2418;
+      --live: #35C4AC; --rec: #E4695A; --wave: #4E6864; --gold: #E7C04C; --gold-ink: #2C2204; --blue: #4E97DD;
+    }
+  }
+  :root[data-theme="dark"] .frame {
+    --bg: #0E1315; --chrome: #171D21; --panel: #0F1519; --line: #2A3236; --line-soft: #222A2E;
+    --ink: #E8ECEE; --ink-soft: #A2AAB0; --ink-faint: #6C757B;
+    --accent: #E6A94D; --accent-btn: #E0A34A; --accent-btn-ink: #2A1B04; --accent-tint: #2A2418;
+    --live: #35C4AC; --rec: #E4695A; --wave: #4E6864; --gold: #E7C04C; --gold-ink: #2C2204; --blue: #4E97DD;
+  }
+  :root[data-theme="light"] .frame {
+    --bg: #E9EDEE; --chrome: #FFFFFF; --panel: #E4E9EB; --line: #D7DCDF; --line-soft: #E4E8EA;
+    --ink: #1A1E22; --ink-soft: #525A61; --ink-faint: #838B92;
+    --accent: #9A6410; --accent-btn: #E0A34A; --accent-btn-ink: #3E2905; --accent-tint: #F3E7D2;
+    --live: #0E8C7A; --rec: #C6402F; --wave: #93AAA6; --gold: #D8A21C; --gold-ink: #3F3006; --blue: #3B7DC4;
+  }
+
+  .frame * { box-sizing: border-box; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .app { min-width: 820px; display: flex; flex-direction: column; }
+  .app :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: var(--chrome); border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; }
+  .workspace { display: flex; align-items: center; gap: 11px; }
+  .logo { width: 22px; height: 22px; flex: none; }
+  .logo rect { fill: var(--accent); }
+  .ws { display: flex; flex-direction: column; gap: 1px; line-height: 1.15; }
+  .ws__song { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 0; cursor: pointer; color: var(--ink); font-family: var(--font-brand); font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+  .ws__song svg { width: 10px; height: 10px; fill: none; stroke: var(--ink-faint); stroke-width: 1.6; }
+  .ws__band { font-size: 0.72rem; color: var(--ink-faint); }
+
+  .transport { display: flex; align-items: center; gap: 6px; }
+  .tbtn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .tbtn:hover { border-color: var(--ink-faint); }
+  .tbtn svg { width: 15px; height: 15px; fill: currentColor; }
+  .tbtn--rec { color: var(--rec); }
+  .readout { font-family: var(--font-mono); font-size: 0.9rem; letter-spacing: 0.03em; padding: 0 6px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .meta { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); white-space: nowrap; }
+  .meta b { color: var(--ink); font-weight: 500; }
+  .pill { border: 1px solid var(--line); background: var(--bg); border-radius: 7px; padding: 6px 9px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.72rem; white-space: nowrap; }
+  .pill b { color: var(--ink); font-weight: 500; }
+
+  .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .presence { display: flex; align-items: center; gap: 9px; }
+  .stack { display: flex; }
+  .stack .av { margin-left: -8px; border: 2px solid var(--chrome); }
+  .stack .av:first-child { margin-left: 0; }
+  .av { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 600; color: #fff; flex: none; position: relative; }
+  .av .ring { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--chrome); }
+  .ring--rec { background: var(--rec); } .ring--edit { background: var(--live); } .ring--idle { background: var(--ink-faint); }
+  .plabel { font-size: 0.76rem; color: var(--ink-soft); white-space: nowrap; }
+  .plabel .live { color: var(--live); font-weight: 500; }
+  .btn-push { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+  .btn-push:hover { border-color: var(--ink-faint); }
+  .btn-push svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+  .ruler, .lane, .take { display: grid; grid-template-columns: var(--strip) 1fr; }
+  .ruler { background: var(--chrome); border-bottom: 1px solid var(--line); height: 30px; }
+  .ruler__cap { display: flex; align-items: center; padding: 0 15px; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); border-right: 1px solid var(--line); }
+  .ruler__time { position: relative; display: flex; }
+  .ruler__time .bar { flex: 1; border-right: 1px solid var(--line-soft); font-family: var(--font-mono); font-size: 0.64rem; color: var(--ink-faint); padding: 7px 0 0 7px; }
+  .rhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); left: 42%; z-index: 3; }
+  .rhead::before { content: ""; position: absolute; top: 0; left: -4px; border: 5px solid transparent; border-top-color: var(--accent); }
+
+  .tracks { background: var(--panel); }
+  .lane { height: 92px; border-bottom: 1px solid var(--line); }
+  .group { position: relative; border-bottom: 1px solid var(--line); }
+  .group .lane { border-bottom: none; }
+
+  .ln { position: relative; overflow: hidden; }
+  .region { position: absolute; top: 15px; bottom: 15px; border-radius: 6px; background: color-mix(in srgb, var(--wave) 16%, transparent); border: 1px solid color-mix(in srgb, var(--wave) 40%, transparent); overflow: hidden; }
+  .region canvas { width: 100%; height: 100%; display: block; }
+  .region--local { border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .region--muted { opacity: 0.4; }
+  .tag { position: absolute; top: 3px; left: 5px; font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--chrome); border-radius: 4px; padding: 1px 5px; z-index: 6; }
+  .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); left: 42%; z-index: 4; opacity: 0.9; }
+  .pin { position: absolute; top: 8px; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50% 50% 50% 3px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.66rem; font-weight: 600; z-index: 5; cursor: pointer; border: 2px solid var(--panel); }
+
+  .comp { position: absolute; top: 15px; bottom: 15px; border: 1px dashed var(--accent); border-radius: 6px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .seg { position: absolute; top: 0; bottom: 0; overflow: hidden; }
+  .seg + .seg { border-left: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+  .seg canvas { width: 100%; height: 100%; display: block; }
+  .grip { position: absolute; top: 2px; bottom: 2px; width: 8px; z-index: 7; cursor: ew-resize; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; }
+  .grip::before { content: ""; width: 3px; height: 62%; background: var(--accent); border-radius: 2px; }
+
+  .trk-add, .trk-exp { position: absolute; z-index: 6; height: 14px; min-width: 15px; padding: 0 4px; border-radius: 4px; border: 1px solid var(--line); background: var(--chrome); color: var(--ink-soft); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .trk-add:hover, .trk-exp:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .trk-add { top: 5px; left: 5px; }
+  .trk-exp { bottom: 5px; left: 5px; }
+  .trk-add svg, .trk-exp svg { width: 8px; height: 8px; stroke: currentColor; fill: none; stroke-width: 2.4; }
+  .trk-exp svg { transition: transform .15s; }
+  .trk-exp.is-open svg { transform: rotate(90deg); }
+
+  .strip { border-right: 1px solid var(--line); background: var(--chrome); display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 14px; }
+  .strip__top { display: flex; align-items: center; gap: 9px; }
+  .strip__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .strip__t { font-size: 0.9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
+  .renaming { align-self: flex-start; max-width: 100%; display: inline-flex; align-items: center; font-size: 0.9rem; font-weight: 500; white-space: nowrap; background: color-mix(in srgb, var(--accent) 14%, var(--bg)); border: 1px solid var(--accent); border-radius: 5px; padding: 1px 6px; }
+  .take__lbl .renaming { font-size: 0.8rem; font-weight: 400; align-self: center; }
+  .caret { width: 1.5px; height: 14px; background: var(--ink); margin-left: 1px; }
+  @media (prefers-reduced-motion: no-preference) { .caret { animation: blink 1.06s steps(1) infinite; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  .strip__by { font-size: 0.72rem; color: var(--ink-faint); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+  .dotav { width: 14px; height: 14px; border-radius: 50%; color: #fff; font-size: 0.56rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .pub { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--accent-btn); background: var(--accent-btn); color: var(--accent-btn-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .pub svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .synced { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--live); flex: none; }
+  .synced svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; opacity: 0.7; }
+
+  .strip__mix { display: flex; align-items: center; gap: 10px; }
+  .strip__meter { display: flex; align-items: center; }
+  .meter { flex: 1; display: flex; gap: 1.5px; height: 6px; }
+  .meter span { flex: 1; border-radius: 1px; background: color-mix(in srgb, var(--line) 65%, transparent); }
+  .meter span.on { background: var(--live); }
+  .meter span.on.mid { background: var(--gold); }
+  .meter span.on.hi { background: var(--rec); }
+  .fader { flex: 1; height: 5px; border-radius: 3px; background: var(--line); position: relative; min-width: 40px; }
+  .fader__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--wave); }
+  .fader__thumb { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%; background: var(--chrome); border: 1.5px solid var(--ink-faint); transform: translate(-50%, -50%); }
+  .knob { width: 26px; height: 26px; flex: none; }
+  .knob circle { fill: var(--bg); stroke: var(--ink-faint); stroke-width: 1.3; }
+  .knob line { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+  .rsm { display: flex; gap: 4px; flex: none; }
+  .tb { width: 25px; height: 25px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+  .tb--s.is-on { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+  .tb--m.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .tb--r.is-armed { border-color: var(--rec); color: var(--rec); }
+  .tb--r.is-rec { background: var(--rec); border-color: var(--rec); color: #fff; }
+  @media (prefers-reduced-motion: no-preference) { .tb--r.is-armed { animation: armflash 1s steps(1) infinite; } }
+  @keyframes armflash { 50% { border-color: var(--line); color: var(--ink-soft); } }
+
+  .strip__t-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .upd { display: inline-flex; align-items: center; font-size: 0.62rem; font-weight: 500; color: var(--live); background: color-mix(in srgb, var(--live) 15%, transparent); border-radius: 4px; padding: 1px 6px; white-space: nowrap; flex: none; }
+  .new-badge { font-size: 0.56rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--live); background: color-mix(in srgb, var(--live) 16%, transparent); border-radius: 4px; padding: 1px 5px; margin-left: 8px; }
+  .take--pub .take__lbl { border-left-color: color-mix(in srgb, var(--live) 55%, transparent); }
+  .take { height: 54px; border-top: 1px dashed var(--line-soft); background: color-mix(in srgb, var(--panel) 55%, var(--bg)); }
+  .take__lbl { display: flex; align-items: center; padding: 0 14px 0 40px; border-right: 1px solid var(--line); border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+  .take__n { font-size: 0.8rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
+  .take__lane { position: relative; overflow: hidden; }
+  .take .region { top: 9px; bottom: 9px; }
+  .sel { position: absolute; top: 5px; bottom: 5px; background: color-mix(in srgb, var(--accent) 26%, transparent); border: 1px solid var(--accent); border-radius: 4px; z-index: 3; }
+  .audition { margin-left: auto; width: 27px; height: 27px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .audition:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .audition svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .audition.is-on { background: var(--live); border-color: var(--live); color: #fff; }
+  .take.is-audition { background: color-mix(in srgb, var(--live) 9%, var(--panel)); }
+
+  .ctx { position: absolute; z-index: 12; background: var(--chrome); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px -12px rgba(0,0,0,0.5); padding: 5px; min-width: 208px; }
+  .ctx button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: none; padding: 8px 10px; border-radius: 6px; font-size: 0.85rem; color: var(--ink); cursor: pointer; }
+  .ctx button:hover { background: var(--bg); }
+  .ctx button.primary { color: var(--accent); font-weight: 500; }
+  .ctx svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.7; flex: none; }
+  .ctx hr { border: none; border-top: 1px solid var(--line-soft); margin: 4px 2px; }
+
+  .lane--ghost { display: block; height: auto; }
+  .ghost { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink-faint); font-size: 0.82rem; border: 1px dashed var(--line); margin: 8px 14px; padding: 9px; border-radius: 8px; background: transparent; cursor: pointer; width: calc(100% - 28px); }
+  .ghost svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+  .statusbar { display: flex; align-items: center; gap: 16px; padding: 8px 14px; background: var(--chrome); border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint); }
+  .statusbar .count b { color: var(--ink); font-weight: 500; }
+  .hint { color: var(--accent); display: inline-flex; align-items: center; gap: 7px; }
+  .hint .d { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .act { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); }
+  .act .rdot { width: 7px; height: 7px; border-radius: 50%; background: var(--rec); flex: none; }
+  .zoom { display: inline-flex; align-items: center; gap: 7px; }
+  .zoom button { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); cursor: pointer; font-size: 0.95rem; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  .zoom__bar { width: 62px; height: 4px; border-radius: 2px; background: var(--line); position: relative; }
+  .zoom__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <h2 class="sr-only">Mockup of the Ensemble workshop screen: a left sidebar per track with name, Publish icon, and clustered record-arm / solo / mute plus volume and pan; the waveform timeline on the right carries a small add-take button in its top-right corner and a take-list disclosure control in its bottom-left. The Bass track is expanded, showing its comp assembled from draggable take sections above a take playlist, with a right-click promote menu open.</h2>
+  <div class="app">
+
+    <header class="topbar">
+      <div class="workspace">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="7" y="5" width="3" height="14" rx="1"/><rect x="12" y="2" width="3" height="20" rx="1"/><rect x="17" y="7" width="3" height="10" rx="1"/></svg>
+        <div class="ws">
+          <button class="ws__song" aria-label="Switch song">Bridge idea <svg viewBox="0 0 10 10"><path d="M2 4l3 3 3-3"/></svg></button>
+          <span class="ws__band">The Remotes · 4 songs</span>
+        </div>
+      </div>
+
+      <div class="transport" role="group" aria-label="Transport">
+        <button class="tbtn" aria-label="Back to start"><svg viewBox="0 0 16 16"><path d="M5 3h1.6v10H5zM13 3l-6.2 5 6.2 5z"/></svg></button>
+        <button class="tbtn" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4.5 3l8.5 5-8.5 5z"/></svg></button>
+        <button class="tbtn tbtn--rec" aria-label="Record"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5"/></svg></button>
+        <span class="readout">003 . 1 . 00</span>
+        <span class="meta"><b>120</b> BPM</span>
+        <span class="meta"><b>4/4</b></span>
+        <button class="pill" aria-label="Grid resolution">grid <b>1/8</b>
+          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4l3 3 3-3"/></svg>
+        </button>
+      </div>
+
+      <div class="right">
+        <div class="presence" title="Stan recording · Timon editing · Fagan listening">
+          <div class="stack">
+            <span class="av" style="background:#7F77DD">S<span class="ring ring--rec"></span></span>
+            <span class="av" style="background:#1D9E75">T<span class="ring ring--edit"></span></span>
+            <span class="av" style="background:#D85A30">F<span class="ring ring--idle"></span></span>
+          </div>
+          <span class="plabel"><span class="live">3 live</span></span>
+        </div>
+        <button class="btn-push" aria-label="Push mix to the Bounces"><svg viewBox="0 0 16 16"><path d="M8 12V4M4.5 7.5L8 4l3.5 3.5M3 3h10"/></svg> Push mix</button>
+      </div>
+    </header>
+
+    <div class="ruler" aria-hidden="true">
+      <div class="ruler__cap">Track</div>
+      <div class="ruler__time">
+        <span class="bar">1</span><span class="bar">2</span><span class="bar">3</span><span class="bar">4</span><span class="bar">5</span><span class="bar">6</span><span class="bar">7</span><span class="bar">8</span>
+        <span class="rhead"></span>
+      </div>
+    </div>
+
+    <main class="tracks">
+
+      <div class="group">
+        <div class="lane">
+          <div class="strip">
+            <div class="strip__top">
+              <span class="strip__name"><span class="strip__t-row"><span class="strip__t">Drums</span><span class="upd">new version</span></span><span class="strip__by"><span class="dotav" style="background:#7F77DD">S</span> Stan</span></span>
+            </div>
+            <div class="strip__mix">
+              <span class="fader"><span class="fader__fill" style="width:72%"></span><span class="fader__thumb" style="left:72%"></span></span>
+              <svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5" transform="rotate(-18 13 13)"/></svg>
+              <span class="rsm"><button class="tb tb--r" aria-label="Record-arm">R</button><button class="tb tb--s" aria-label="Solo">S</button><button class="tb tb--m" aria-label="Mute">M</button></span>
+            </div>
+          </div>
+          <div class="ln">
+            <div class="region region--local" style="left:6%; width:86%"><span class="tag">comp · local</span><canvas data-seed="7"></canvas></div>
+            <button class="trk-exp is-open" aria-label="Collapse versions"><svg viewBox="0 0 12 12"><path d="M4 2l5 4-5 4"/></svg></button>
+            <span class="playhead"></span>
+          </div>
+        </div>
+
+        <div class="take take--pub is-audition">
+          <div class="take__lbl"><span class="take__n">v3</span><span class="new-badge">new</span><button class="audition is-on" aria-label="Auditioning this take"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div>
+          <div class="take__lane"><div class="region" style="left:6%; width:86%"><canvas data-seed="51"></canvas></div><span class="playhead"></span></div>
+        </div>
+        <div class="take take--pub">
+          <div class="take__lbl"><span class="take__n">v2</span><button class="audition" aria-label="Audition this take"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div>
+          <div class="take__lane"><div class="region" style="left:6%; width:86%"><canvas data-seed="52"></canvas></div><span class="playhead"></span></div>
+        </div>
+        <div class="take take--pub">
+          <div class="take__lbl"><span class="take__n">v1</span><button class="audition" aria-label="Audition this take"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div>
+          <div class="take__lane"><div class="region" style="left:10%; width:78%"><canvas data-seed="53"></canvas></div><span class="playhead"></span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="lane">
+          <div class="strip">
+            <div class="strip__top">
+              <span class="strip__name"><span class="strip__t">Bass</span><span class="strip__by"><span class="dotav" style="background:#378ADD">M</span> Mike · 3 takes</span></span>
+              <button class="pub" aria-label="Publish this track"><svg viewBox="0 0 16 16"><path d="M8 13V4M4 8l4-4 4 4"/></svg></button>
+            </div>
+            <div class="strip__mix">
+              <span class="fader"><span class="fader__fill" style="width:66%"></span><span class="fader__thumb" style="left:66%"></span></span>
+              <svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5"/></svg>
+              <span class="rsm"><button class="tb tb--r is-armed" aria-label="Record-arm (armed)">R</button><button class="tb tb--s" aria-label="Solo">S</button><button class="tb tb--m" aria-label="Mute">M</button></span>
+            </div>
+          </div>
+          <div class="ln">
+            <div class="comp" style="left:8%; width:80%">
+              <span class="tag">comp</span>
+              <div class="seg" style="left:0; width:32%"><canvas data-seed="21"></canvas></div>
+              <div class="seg" style="left:32%; width:31%"><canvas data-seed="44"></canvas></div>
+              <div class="seg" style="left:63%; width:37%"><canvas data-seed="45"></canvas></div>
+              <span class="grip" style="left:32%"></span>
+              <span class="grip" style="left:63%"></span>
+            </div>
+            <button class="trk-add" aria-label="New take"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8"/></svg></button>
+            <button class="trk-exp is-open" aria-label="Collapse takes"><svg viewBox="0 0 12 12"><path d="M4 2l5 4-5 4"/></svg></button>
+            <span class="playhead"></span>
+          </div>
+        </div>
+
+        <div class="take">
+          <div class="take__lbl"><span class="renaming">Chorus<span class="caret"></span></span><button class="audition" aria-label="Audition this take"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div>
+          <div class="take__lane"><div class="region" style="left:8%; width:80%"><canvas data-seed="41"></canvas></div><span class="playhead"></span></div>
+        </div>
+        <div class="take">
+          <div class="take__lbl"><span class="take__n">Take 2</span><button class="audition" aria-label="Audition this take"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div>
+          <div class="take__lane"><div class="region" style="left:8%; width:80%"><canvas data-seed="42"></canvas></div><span class="sel" style="left:40%; width:26%"></span><span class="playhead"></span></div>
+        </div>
+        <div class="take">
+          <div class="take__lbl"><span class="take__n">Take 3</span><button class="audition" aria-label="Audition this take"><svg viewBox="0 0 24 24"><path d="M6 10a7.5 7.5 0 1 1 15 0v.5a5.5 5.5 0 0 1 -5.5 5.5a1.5 1.5 0 0 1 -1.5 -1.5v-.5a2 2 0 0 1 2 -2a1 1 0 0 0 1 -1v-1a3 3 0 1 0 -6 0v6a3 3 0 0 1 -6 0"/></svg></button></div>
+          <div class="take__lane"><div class="region" style="left:20%; width:68%"><canvas data-seed="43"></canvas></div><span class="playhead"></span></div>
+        </div>
+
+      </div>
+
+      <div class="lane">
+        <div class="strip">
+          <div class="strip__top">
+            <span class="strip__name"><span class="strip__t">Rhythm gtr</span><span class="strip__by"><span class="dotav" style="background:#1D9E75">T</span> Timon</span></span>
+            <span class="synced" title="Published"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4"/></svg></span>
+          </div>
+          <div class="strip__mix">
+            <span class="fader"><span class="fader__fill" style="width:58%"></span><span class="fader__thumb" style="left:58%"></span></span>
+            <svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5" transform="rotate(24 13 13)"/></svg>
+            <span class="rsm"><button class="tb tb--r" aria-label="Record-arm">R</button><button class="tb tb--s" aria-label="Solo">S</button><button class="tb tb--m" aria-label="Mute">M</button></span>
+          </div>
+        </div>
+        <div class="ln">
+          <div class="region" style="left:11%; width:42%"><canvas data-seed="4"></canvas></div>
+          <div class="region" style="left:58%; width:31%"><canvas data-seed="12"></canvas></div>
+          <span class="playhead"></span>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="strip">
+          <div class="strip__top">
+            <span class="strip__name"><span class="strip__t">Lead gtr</span><span class="strip__by"><span class="dotav" style="background:#1D9E75">T</span> Timon</span></span>
+            <span class="synced" title="Published"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4"/></svg></span>
+          </div>
+          <div class="strip__mix">
+            <span class="fader"><span class="fader__fill" style="width:61%"></span><span class="fader__thumb" style="left:61%"></span></span>
+            <svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5" transform="rotate(-30 13 13)"/></svg>
+            <span class="rsm"><button class="tb tb--r" aria-label="Record-arm">R</button><button class="tb tb--s" aria-label="Solo">S</button><button class="tb tb--m is-on" aria-label="Mute (on)">M</button></span>
+          </div>
+        </div>
+        <div class="ln">
+          <div class="region region--muted" style="left:45%; width:40%"><canvas data-seed="31"></canvas></div>
+          <span class="playhead"></span>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="strip">
+          <div class="strip__top">
+            <span class="strip__name"><span class="strip__t">Vocal</span><span class="strip__by"><span class="dotav" style="background:#D85A30">F</span> Fagan</span></span>
+            <span class="synced" title="Published"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4"/></svg></span>
+          </div>
+          <div class="strip__mix">
+            <span class="fader"><span class="fader__fill" style="width:54%"></span><span class="fader__thumb" style="left:54%"></span></span>
+            <svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5"/></svg>
+            <span class="rsm"><button class="tb tb--r" aria-label="Record-arm">R</button><button class="tb tb--s" aria-label="Solo">S</button><button class="tb tb--m" aria-label="Mute">M</button></span>
+          </div>
+        </div>
+        <div class="ln">
+          <div class="region" style="left:20%; width:62%"><canvas data-seed="17"></canvas></div>
+          <span class="playhead"></span>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="strip">
+          <div class="strip__top">
+            <span class="strip__name"><span class="strip__t">Keys</span><span class="strip__by"><span class="dotav" style="background:#D85A30">F</span> Fagan</span></span>
+            <span class="synced" title="Published"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4"/></svg></span>
+          </div>
+          <div class="strip__mix">
+            <span class="fader"><span class="fader__fill" style="width:49%"></span><span class="fader__thumb" style="left:49%"></span></span>
+            <svg class="knob" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><line x1="13" y1="13" x2="13" y2="5" transform="rotate(12 13 13)"/></svg>
+            <span class="rsm"><button class="tb tb--r" aria-label="Record-arm">R</button><button class="tb tb--s is-on" aria-label="Solo (on)">S</button><button class="tb tb--m" aria-label="Mute">M</button></span>
+          </div>
+        </div>
+        <div class="ln">
+          <div class="region" style="left:8%; width:44%"><canvas data-seed="9"></canvas></div>
+          <span class="playhead"></span>
+        </div>
+      </div>
+
+      <div class="lane lane--ghost">
+        <button class="ghost"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg> Add track — 2 of 8 slots free</button>
+      </div>
+
+    </main>
+
+    <footer class="statusbar">
+      <span class="count">tracks <b>6 / 8</b></span>
+      <span class="hint"><span class="d"></span> 1 local — publish per track to share</span>
+      <span class="act"><span class="rdot"></span> Stan recording · Timon editing</span>
+      <span class="zoom" role="group" aria-label="Zoom timeline">
+        <button aria-label="Zoom out">&minus;</button>
+        <span class="zoom__bar"><span class="zoom__fill" style="width:42%"></span></span>
+        <button aria-label="Zoom in">+</button>
+      </span>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    var frame = document.querySelector('.frame');
+    var canvases = document.querySelectorAll('.frame canvas');
+    (function () {
+      var mids = [0.62, 0.55, 0.5, 0.68, 0.46], mi = 0;
+      frame.querySelectorAll('.strip').forEach(function (strip) {
+        if (strip.querySelector('.strip__meter')) return;
+        var mix = strip.querySelector('.strip__mix'); if (!mix) return;
+        var lvl = strip.querySelector('.tb--m.is-on') ? 0.06 : (strip.querySelector('.tb--r.is-armed') ? 0.9 : mids[(mi++) % mids.length]);
+        var meter = document.createElement('div'); meter.className = 'strip__meter';
+        var bar = document.createElement('span'); bar.className = 'meter';
+        for (var i = 0; i < 16; i++) { var s = document.createElement('span'); var pos = (i + 1) / 16; if (pos <= lvl) s.className = pos > 0.88 ? 'on hi' : (pos > 0.7 ? 'on mid' : 'on'); bar.appendChild(s); }
+        meter.appendChild(bar); mix.after(meter);
+      });
+    })();
+    function wave(c) {
+      var css = getComputedStyle(frame);
+      var seed = parseInt(c.getAttribute('data-seed') || '1', 10);
+      var r = c.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
+      var w = Math.max(16, Math.round(r.width)), h = Math.max(16, Math.round(r.height));
+      c.width = w * dpr; c.height = h * dpr;
+      var ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+      var local = c.closest('.region--local') || c.closest('.comp');
+      ctx.fillStyle = (css.getPropertyValue(local ? '--accent' : '--wave') || '#889').trim();
+      var mid = h / 2, step = 3, bw = 2, x = 0, i = 0;
+      while (x < w) {
+        var s = Math.sin((i + seed) * 0.7) * Math.cos((i + seed) * 0.31) + Math.sin((i + seed) * 1.9) * 0.4;
+        var env = 0.35 + 0.65 * Math.sin((x / w) * Math.PI);
+        var amp = Math.min(mid - 1, (Math.abs(s) * 0.6 + 0.12) * mid * env * 1.7);
+        ctx.fillRect(x, mid - amp, bw, amp * 2);
+        x += step; i++;
+      }
+    }
+    function draw() { canvases.forEach(wave); }
+    if (document.readyState === 'complete') draw();
+    else window.addEventListener('load', draw);
+    window.addEventListener('resize', draw);
+    try {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+      new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    } catch (e) {}
+  })();
+</script>
+
+</body>
+</html>

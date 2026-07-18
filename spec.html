@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble — Build Spec</title>
+<style>
+  .doc {
+    --bg: #F3F5F6;
+    --surface: #FFFFFF;
+    --surface-2: #E9EDEF;
+    --ink: #171B1F;
+    --ink-soft: #4C555C;
+    --ink-faint: #7C858C;
+    --line: #DCE1E4;
+    --accent: #9A6410;
+    --accent-bright: #B87A16;
+    --accent-tint: #F1E7D4;
+    --live: #0B7A6A;
+    --live-tint: #D8EFEA;
+    --warn: #A9491A;
+    --warn-tint: #F3E3D8;
+    --font-display: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Menlo", "Cascadia Code", "Roboto Mono", monospace;
+
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-color-scheme: dark) {
+    .doc {
+      --bg: #111518; --surface: #191F23; --surface-2: #212A2F;
+      --ink: #E9EDEF; --ink-soft: #A6AEB4; --ink-faint: #6F787E; --line: #293137;
+      --accent: #E6A94D; --accent-bright: #F0B85E; --accent-tint: #2A2419;
+      --live: #35C4AC; --live-tint: #14322E; --warn: #E8875A; --warn-tint: #33231A;
+    }
+  }
+  :root[data-theme="dark"] .doc {
+    --bg: #111518; --surface: #191F23; --surface-2: #212A2F;
+    --ink: #E9EDEF; --ink-soft: #A6AEB4; --ink-faint: #6F787E; --line: #293137;
+    --accent: #E6A94D; --accent-bright: #F0B85E; --accent-tint: #2A2419;
+    --live: #35C4AC; --live-tint: #14322E; --warn: #E8875A; --warn-tint: #33231A;
+  }
+  :root[data-theme="light"] .doc {
+    --bg: #F3F5F6; --surface: #FFFFFF; --surface-2: #E9EDEF;
+    --ink: #171B1F; --ink-soft: #4C555C; --ink-faint: #7C858C; --line: #DCE1E4;
+    --accent: #9A6410; --accent-bright: #B87A16; --accent-tint: #F1E7D4;
+    --live: #0B7A6A; --live-tint: #D8EFEA; --warn: #A9491A; --warn-tint: #F3E3D8;
+  }
+
+  .doc * { box-sizing: border-box; }
+  .wrap { max-width: 812px; margin: 0 auto; padding: clamp(28px, 5vw, 64px) clamp(20px, 5vw, 40px) 96px; }
+
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent);
+    margin: 0 0 14px;
+  }
+  .doc h1 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(2.5rem, 7vw, 3.6rem); line-height: 1.04;
+    letter-spacing: -0.015em; text-wrap: balance; margin: 0 0 12px;
+  }
+  .lede { font-size: clamp(1.12rem, 2.4vw, 1.3rem); color: var(--ink-soft); text-wrap: pretty; margin: 0; max-width: 60ch; }
+  .scope { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .tag { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+
+  .wave { display: flex; align-items: center; gap: 3px; height: 54px; margin: 30px 0 8px; }
+  .wave span { flex: 1 1 0; background: var(--accent); opacity: 0.42; border-radius: 1px; min-height: 2px; }
+
+  .rule { height: 1px; background: var(--line); border: 0; margin: 44px 0; }
+
+  section { margin-top: 56px; }
+  section > .eyebrow { margin-bottom: 10px; }
+  .doc h2 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(1.55rem, 3.6vw, 2.15rem); line-height: 1.12;
+    letter-spacing: -0.01em; text-wrap: balance; margin: 0 0 18px;
+  }
+  .doc h3 {
+    font-family: var(--font-body); font-weight: 600; font-size: 1.14rem;
+    letter-spacing: -0.005em; margin: 30px 0 8px; color: var(--ink);
+  }
+  .doc p { margin: 0 0 16px; max-width: 66ch; }
+  .doc a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 3px; }
+  .doc a:hover { text-decoration-color: var(--accent); }
+  .doc strong { font-weight: 600; }
+  .doc code, .k {
+    font-family: var(--font-mono); font-size: 0.85em;
+    background: var(--surface-2); color: var(--ink);
+    padding: 0.12em 0.42em; border-radius: 4px; white-space: nowrap;
+  }
+  .doc ul { margin: 0 0 16px; padding-left: 1.15em; max-width: 66ch; }
+  .doc li { margin: 0 0 8px; }
+  .doc li::marker { color: var(--accent); }
+
+  /* lane diagram — reads like a DAW track stack */
+  .lanes { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 8px; }
+  .lane { display: grid; grid-template-columns: 128px 1fr; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+  .lane__label {
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase;
+    display: flex; align-items: center; padding: 16px 14px; font-weight: 500;
+    border-right: 3px solid var(--edge, var(--accent)); color: var(--ink-soft); background: var(--surface-2);
+  }
+  .lane--w { --edge: var(--accent); }
+  .lane--r { --edge: var(--live); }
+  .lane--b { --edge: var(--ink-faint); }
+  .lane__body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px; }
+  .chip {
+    font-size: 0.86rem; padding: 6px 11px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); white-space: nowrap;
+  }
+  .chip--lead { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); font-weight: 500; }
+  .chip--live { border-color: color-mix(in srgb, var(--live) 45%, var(--line)); }
+  .arrowlbl { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.06em; padding: 0 2px; }
+
+  /* callouts */
+  .call { border: 1px solid var(--line); border-left: 3px solid var(--edge, var(--accent)); border-radius: 0 10px 10px 0; background: var(--surface); padding: 18px 20px; margin: 22px 0; }
+  .call--warn { --edge: var(--warn); background: color-mix(in srgb, var(--warn-tint) 55%, var(--surface)); }
+  .call--live { --edge: var(--live); }
+  .call__tag { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--edge, var(--accent)); margin: 0 0 8px; font-weight: 500; }
+  .call--warn .call__tag { color: var(--warn); }
+  .call p:last-child, .call ul:last-child { margin-bottom: 0; }
+
+  /* table */
+  .tablewrap { overflow-x: auto; margin: 8px 0 4px; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; background: var(--surface-2); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td .k { white-space: normal; }
+  .mut { display: inline-block; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px; border-radius: 5px; }
+  .mut--immut { background: var(--accent-tint); color: var(--accent); }
+  .mut--mut { background: var(--live-tint); color: var(--live); }
+  .mut--eph { background: var(--surface-2); color: var(--ink-faint); }
+
+  /* presence roster mock */
+  .roster { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 6px; max-width: 340px; margin: 6px 0 4px; box-shadow: 0 1px 0 var(--line); }
+  .roster__head { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); padding: 10px 12px 8px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); flex: none; }
+  @media (prefers-reduced-motion: no-preference) { .dot--pulse { animation: pulse 2s ease-in-out infinite; } }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 55%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
+  .who { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: 8px; }
+  .who + .who { margin-top: 2px; }
+  .who:hover { background: var(--surface-2); }
+  .av { width: 30px; height: 30px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; color: #fff; }
+  .who__t { line-height: 1.3; }
+  .who__n { font-weight: 600; font-size: 0.92rem; }
+  .who__s { font-size: 0.8rem; color: var(--ink-soft); }
+  .who__s .rec { color: var(--warn); font-weight: 500; }
+  .who__s .edt { color: var(--live); font-weight: 500; }
+
+  /* nudge popup mock */
+  .nudge { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--surface); padding: 14px 16px; max-width: 360px; margin: 6px 0; display: flex; gap: 12px; align-items: flex-start; box-shadow: 0 6px 22px -14px rgba(0,0,0,0.4); }
+  .nudge__body { line-height: 1.45; }
+  .nudge__t { font-weight: 600; font-size: 0.95rem; }
+  .nudge__d { font-size: 0.86rem; color: var(--ink-soft); margin-top: 2px; }
+  .nudge__cta { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--accent); margin-top: 9px; display: inline-flex; align-items: center; gap: 6px; }
+
+  /* version comments mock */
+  .cmock { display: grid; gap: 16px; margin: 8px 0 4px; }
+  .vbar { position: relative; height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+  .vbar__t { position: absolute; bottom: 6px; font-family: var(--font-mono); font-size: 0.64rem; color: var(--ink-faint); }
+  .vbar__t--start { left: 9px; }
+  .vbar__t--end { right: 9px; }
+  .pin { position: absolute; top: -10px; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50% 50% 50% 3px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: var(--ink-soft); }
+  .pin--active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .thread { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 4px; max-width: 340px; }
+  .thread__head { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); padding: 13px 12px 6px; }
+  .cmt { display: flex; gap: 10px; padding: 9px 12px; align-items: flex-start; }
+  .av--sm { width: 26px; height: 26px; font-size: 0.72rem; }
+  .cmt__n { font-weight: 600; font-size: 0.88rem; }
+  .cmt__b { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.45; }
+
+  /* roadmap */
+  .steps { list-style: none; counter-reset: s; padding: 0; margin: 14px 0 0; }
+  .steps > li { counter-increment: s; position: relative; padding: 0 0 22px 58px; }
+  .steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: -2px;
+    width: 38px; height: 38px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 0.95rem; font-weight: 500; color: var(--accent);
+  }
+  .steps > li:not(:last-child)::after { content: ""; position: absolute; left: 18px; top: 40px; bottom: 4px; width: 1px; background: var(--line); }
+  .steps h3 { margin: 4px 0 4px; }
+  .steps p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+  .phase0 > li:first-child::before { border-color: var(--accent); background: var(--accent-tint); }
+
+  footer.doc-foot { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 0.85rem; }
+  .kv { color: var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <p class="eyebrow">Build spec · draft v0.1 · working title “Ensemble”</p>
+      <h1>A shared studio for a band that isn’t in the room.</h1>
+      <div class="wave" aria-hidden="true"></div>
+      <p class="lede">Anyone records an idea; everyone hears it and builds on it. Each player keeps their own mix and their own arrangement, and the band converges on stereo versions that everyone can play. Figma for music.</p>
+      <div class="scope" aria-label="Scope">
+        <span class="tag">Desktop web app</span>
+        <span class="tag">Chrome / Edge first</span>
+        <span class="tag">Bring your own interface</span>
+      </div>
+    </header>
+
+    <hr class="rule" />
+
+    <section>
+      <p class="eyebrow">Concept</p>
+      <h2>Two spaces, one principle</h2>
+      <p>The app has a <strong>workshop</strong> — where the messy multitrack collaboration happens — and <strong>Bounces</strong> — a tidy rack of shareable reference mixes. The realtime layer sits across both and is what makes it <em>feel</em> like being in a room together.</p>
+      <p>A band works in a <strong>band space</strong> that holds many <strong>songs</strong>; you switch between them from the top bar, and everything below — tracks, sessions, versions, comments — belongs to the song you're in.</p>
+      <div class="call">
+        <p class="call__tag">Scope for v1 — one shared space</p>
+        <p style="margin-bottom:0">Your workshop session is <strong>private</strong>: nobody browses it. Published tracks and their updates still flow to everyone through the shared pool, so you always build on your bandmates' latest parts — but arranging, comping and mixing happen in your own space. The one shared, collaborative space is <strong>Bounces</strong>, where the band listens to and comments on pushed mixes. <em>Live browsing of each other's sessions is deferred.</em></p>
+      </div>
+      <p>One idea holds the whole thing up: <strong>a session is a pointer-list, not a copy of the audio.</strong> Every take and every edit lives exactly once in a shared, append-only pool. Your session is a lightweight document that says “drums: Sam’s edit v3; bass: mine; guitar: Jo’s idea from this morning.” Pulling someone’s track in copies a <em>reference</em>, not gigabytes — instant, and never duplicated.</p>
+
+      <div class="lanes" role="img" aria-label="Three architectural layers: workshop, realtime, and Bounces.">
+        <div class="lane lane--w">
+          <div class="lane__label">Workshop</div>
+          <div class="lane__body">
+            <span class="chip chip--lead">Shared pool · append-only</span>
+            <span class="chip">Takes</span>
+            <span class="chip">Edits</span>
+            <span class="arrowlbl">↑ pull · push ↓</span>
+            <span class="chip chip--lead">Per-user sessions</span>
+          </div>
+        </div>
+        <div class="lane lane--r">
+          <div class="lane__label">Realtime</div>
+          <div class="lane__body">
+            <span class="chip chip--live">Presence</span>
+            <span class="chip chip--live">Activity feed</span>
+            <span class="chip chip--live">Comments</span>
+          </div>
+        </div>
+        <div class="lane lane--b">
+          <div class="lane__label">Bounces</div>
+          <div class="lane__body">
+            <span class="chip">Jo · 18 Jul · current</span>
+            <span class="chip">Sam · 17 Jul</span>
+            <span class="chip">Alex · 15 Jul</span>
+          </div>
+        </div>
+      </div>
+      <p>Because you only ever edit your <em>own</em> session, and the pool only ever grows, <strong>there are no merge conflicts to resolve</strong> — the single hardest part of real-time collaborative editing simply isn’t present here.</p>
+      <div class="call">
+        <p class="call__tag">What this is — and isn't</p>
+        <p style="margin-bottom:0">Ensemble is for <strong>writing and collaborating on music</strong>: capturing ideas and building on each other's parts. It is deliberately <em>not</em> a mixing or mastering tool — that's a different job. The constraints are the point: <strong>8 tracks, one screen</strong> (no separate mix and edit views), and simple per-track controls — level, pan, solo, mute. Bounces are reference mixes to react to, not masters.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <section>
+      <p class="eyebrow">Local-first</p>
+      <h2>Nothing is shared until you publish</h2>
+      <p>Recording and importing happen <strong>locally</strong>. A take you record or a file you drop lives only in your browser — nobody else can hear it, and it isn't in the cloud. While it's yours you can re-record, trim, replace, or bin it freely.</p>
+      <p>When you're happy, you press <strong>Publish on that track</strong> — publishing is per track, and the button only lights up once a local take has finished. That uploads the audio, adds it to the shared pool as an immutable take, and drops a line in the activity feed so the band knows it's there. Until then, presence may show you're “recording”, but the sound stays with you.</p>
+      <p>It's the git model — work in your own copy, then commit deliberately. Half-formed ideas stay private, “published” comes to mean “ready to build on”, and immutability gets a clean rule: <em>local work is mutable and disposable; published work is permanent.</em></p>
+      <p>Pulling stays live: when a bandmate publishes a <strong>new version</strong> of a track you're using, their lane shows an update badge. Open it and their published versions list newest-first (the newest flagged <em>new</em>); switch one in, or comp across them exactly as you comp your own takes. Your arrangement of someone else's track is a <strong>local edit in your session</strong> — you can't publish changes back to their track.</p>
+      <div class="call">
+        <p class="call__tag">Two “push” actions — don't confuse them</p>
+        <p style="margin-bottom:0"><strong>Publish</strong> shares one track's audio into the workshop pool so others can pull it. <strong>Push a mix</strong> renders your whole session to a stereo bounce on Bounces. One shares raw material; the other shares a listenable version to react to.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <section>
+      <p class="eyebrow">Data model</p>
+      <h2>What gets stored, and what can change</h2>
+      <p>The append-only discipline is the backbone. Once published, audio and edits are immutable — new work <em>adds</em> records, never rewrites them; before that, local takes and edits are mutable drafts in your browser. Only your own session is mutable server-side, and presence never touches the database at all.</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Entity</th><th>What it is</th><th>Key fields</th><th>Nature</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="k">Band space</span></td><td>The band and its catalogue</td><td>name, picture, genre, members[] (role: owner / member, instrument), invites[], songs[]</td><td><span class="mut mut--mut">mutable</span></td></tr>
+            <tr><td><span class="k">Song</span></td><td>One song in the band space</td><td>band, timeline mode (grid / free), tempo, time&nbsp;signature, transport&nbsp;zero</td><td><span class="mut mut--mut">mutable settings</span></td></tr>
+            <tr><td><span class="k">Track</span></td><td>A named lane + its take playlist</td><td>name, order, takes[] (≤ 8), comp → a <span class="k">TrackEdit</span></td><td><span class="mut mut--mut">mutable (comp)</span></td></tr>
+            <tr><td><span class="k">Take</span></td><td>One recorded or imported clip in a track's playlist</td><td><span class="k">audio_url</span>, <span class="k">proxy_url</span>, duration, <span class="k">capture_offset_ms</span>, uploaded_by, <span class="k">origin</span></td><td><span class="mut mut--immut">immutable</span></td></tr>
+            <tr><td><span class="k">TrackEdit</span></td><td>The comp — the assembled final take</td><td>author, <span class="k">parent_id</span>, regions[] (take, in/out, start, gain)</td><td><span class="mut mut--immut">immutable</span></td></tr>
+            <tr><td><span class="k">Session</span></td><td>One user’s arrangement of a song</td><td>owner, selection {track → edit}, mix_state, playhead, grid&nbsp;snap + resolution, zoom / scroll</td><td><span class="mut mut--mut">owner only</span></td></tr>
+            <tr><td><span class="k">MixState</span></td><td>Your personal mix</td><td>per track: gain, mute, solo, pan</td><td><span class="mut mut--mut">private</span></td></tr>
+            <tr><td><span class="k">ActivityEvent</span></td><td>Feed entry</td><td>actor, verb, target, created_at</td><td><span class="mut mut--immut">append-only</span></td></tr>
+            <tr><td><span class="k">PresenceState</span></td><td>Who’s here, doing what</td><td>user, status, context, heartbeat</td><td><span class="mut mut--eph">ephemeral</span></td></tr>
+            <tr><td><span class="k">Comment</span></td><td>A directed note pinned to a spot</td><td>author, <span class="k">to[]</span>, anchor {session / version, track?, <span class="k">timeline_ms</span>}, body, parent, read_by, resolved</td><td><span class="mut mut--mut">persistent · threaded · notifies</span></td></tr>
+            <tr><td><span class="k">MixVersion</span></td><td>A stereo bounce</td><td>rendered_by, created_at, <span class="k">stereo_url</span>, source_snapshot</td><td><span class="mut mut--immut">immutable</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <section>
+      <p class="eyebrow">Audio engine</p>
+      <h2>Everything runs in the browser</h2>
+      <p>The Web Audio API does the heavy lifting; no server-side DSP is required for v1.</p>
+      <h3>Your audio interface</h3>
+      <p>Users choose their interface with <span class="k">navigator.mediaDevices</span> and record through <span class="k">getUserMedia</span>. The detail that matters for music: switch <em>off</em> the browser's voice processing — <span class="k">echoCancellation</span>, <span class="k">noiseSuppression</span> and <span class="k">autoGainControl</span> all default to on and will mangle an instrument or a vocal. Capture is mono or stereo per take, and players monitor through the interface's own hardware (zero-latency direct monitoring) — so the app records dry and simply places the take, rather than trying to monitor in-browser.</p>
+      <p><strong>What a browser can't reach:</strong> simultaneous multichannel capture, per-channel routing, exclusive device access, or driver-level buffer control. If the band ever needs those, the same UI wraps in a desktop shell (Tauri or Electron) with a native Core Audio backend, swapping only the input layer — designed for, not built now.</p>
+      <h3>Capture</h3>
+      <p><span class="k">getUserMedia</span> for the mic, an <span class="k">AudioWorklet</span> for reliable low-latency recording (with <span class="k">MediaRecorder</span> as a fallback). You monitor against the existing playback while you overdub.</p>
+      <h3>Takes &amp; comping</h3>
+      <p>Each track keeps its own playlist of up to <strong>eight takes</strong>. A <strong>+</strong> on the track lane stacks another take — the lane clears for the next pass while the last take is kept. When a track holds more than one take, a disclosure control on the lane opens an accordion: a clean <strong>comp</strong> (the final take) on top, every take beneath it. Right-click a take to <strong>promote the whole take</strong>, or highlight a section and promote just that — it drops into the comp. Each take also has an <strong>ear</strong> button — click it to audition that take in the full session mix in place of the comp, and click again to return to the comp.</p>
+      <p>The comp is assembled from those promoted sections, and each section's edges <strong>drag in and out</strong> to refine where one take hands off to the next. It reuses the model cleanly — the comp is just a <span class="k">TrackEdit</span> whose regions reference the track's takes. Comping is local: <strong>Publish shares the comp; the raw takes stay on your machine.</strong></p>
+      <h3>Importing audio</h3>
+      <p>Recording isn't the only way in. A user can drag in an audio file — a sample, a loop, or a part tracked elsewhere — and it decodes (<span class="k">decodeAudioData</span>), lands in the pool as a <span class="k">Take</span> marked <span class="k">imported</span>, and drops onto a track at the playhead. Imported audio is resampled to the session rate if it differs, and snaps to the grid where the user has one on.</p>
+      <h3>Timeline: grid or free time</h3>
+      <p>A project is set up as either <strong>gridded</strong> — a tempo and time signature chosen at the start — or <strong>free time</strong>, a plain timeline in seconds. That choice is shared: it's what keeps everyone's overdubs and edits lined up.</p>
+      <p>What's <em>personal</em> is snapping. In a gridded project each user toggles the grid on or off in their own session and picks the subdivision — <span class="k">1 bar · 1/4 · 1/8 · 1/16 · 1/32</span>. Snap only affects authoring: a finished edit stores absolute positions, so everyone sees your regions exactly where you placed them, whatever their own grid is set to.</p>
+      <h3>Playback &amp; mixing</h3>
+      <p>Resolving a session is mechanical: for each of the up-to-8 tracks, take its selected edit, schedule that edit’s regions from the take buffers, and run each through a per-track <span class="k">GainNode</span> (level / mute / solo) and pan into the master. Mute and solo are pure gain logic over the same graph — and personal, so they never affect anyone else.</p>
+      <h3>Rendering a mix (the “push”)</h3>
+      <p>An <span class="k">OfflineAudioContext</span> rebuilds that exact graph and bounces it to a stereo buffer faster than real-time, encodes it (lossless master, plus a small streamable copy), and uploads a single file. That file becomes a <span class="k">MixVersion</span>.</p>
+    </section>
+
+    <section>
+      <div class="call call--warn">
+        <p class="call__tag">The one genuinely hard problem</p>
+        <p><strong>Overdub timing.</strong> Because overdubs are recorded asynchronously against playback, your audio hardware’s monitoring round-trip means every take lands a few to tens of milliseconds late. Left unhandled, the whole session drifts.</p>
+        <p>Mitigations, all standard DAW territory but they must be designed in from day one: a <strong>shared transport zero</strong> per project; an optional click / tempo grid; measure capture latency (<span class="k">baseLatency + outputLatency</span>, or a calibration loopback ping) and shift each take’s start by it; and a manual nudge as the escape hatch.</p>
+        <p style="margin-bottom:0">One reassurance from the desktop + interface decision: because players monitor in <em>hardware</em>, the app never has to win the round-trip latency race for tracking. It only has to place each recorded take correctly — a solvable offset problem, not a real-time one.</p>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <section>
+      <p class="eyebrow">Realtime · the sense of collaboration</p>
+      <h2>One backbone, three jobs</h2>
+      <p>A single realtime layer (one WebSocket connection) carries presence, the activity feed, and nudges. This is where the room-together feeling is won or lost, so it gets the most product care.</p>
+
+      <h3>Live presence — who’s here, and what they’re doing</h3>
+      <p>A small always-on roster shows every member currently in the project and their live status, updating the instant it changes:</p>
+      <div class="roster" aria-label="Example presence roster">
+        <div class="roster__head"><span class="dot dot--pulse"></span> In this project · 3 live</div>
+        <div class="who"><span class="av" style="background:#7F77DD">S</span><span class="who__t"><div class="who__n">Sam</div><div class="who__s"><span class="rec">● recording</span> · bass</div></span></div>
+        <div class="who"><span class="av" style="background:#1D9E75">J</span><span class="who__t"><div class="who__n">Jo</div><div class="who__s"><span class="edt">editing</span> · chorus vocal</div></span></div>
+        <div class="who"><span class="av" style="background:#D85A30">A</span><span class="who__t"><div class="who__n">Alex</div><div class="who__s">listening · Jo’s session</div></span></div>
+      </div>
+      <p>Presence is <strong>ephemeral</strong> — each client publishes <span class="k">{status, context}</span> on change plus a heartbeat, the server fans it out to peers, and it vanishes on disconnect. Nothing is stored. Statuses: <span class="k">idle · listening · recording · editing</span>, with the track or session as context. Use a managed presence service (Liveblocks, PartyKit, Ably, or Supabase Realtime) rather than hand-rolling it — presence is exactly what they’re built for.</p>
+
+      <h3>Directed comments — “come check this out”</h3>
+      <p>The feature that turns parallel work into genuine collaboration. A comment carries a <em>place</em> and is aimed at <em>people</em> — you pin it to a spot, direct it at specific members, and they’re notified. Because browsing each other's sessions is deferred for v1, <strong>comments ship on Bounces first</strong>, pinned to a pushed mix; the in-session flow below is the same mechanism, planned for when sessions become visible.</p>
+      <ol class="steps" style="counter-reset:s">
+        <li><h3 style="margin-top:2px">Point at the spot</h3><p>Alex right-clicks a track at a timeline position → <em>“Message → about this”</em>, then multi-selects recipients (Sam, John, James) and adds an optional note.</p></li>
+        <li><h3>Attach the anchor</h3><p>This creates a <span class="k">ContextMessage</span> holding an anchor: Alex’s session, the track, the timeline position, an optional range, and the note.</p></li>
+        <li><h3>They’re notified</h3><p>Each recipient gets a popup — pushed live, and stored so anyone offline sees it later:</p>
+          <div class="nudge" role="img" aria-label="Example nudge popup from Alex">
+            <span class="av" style="background:#D85A30;width:34px;height:34px">A</span>
+            <div class="nudge__body">
+              <div class="nudge__t">Alex wants you to check something out</div>
+              <div class="nudge__d">“Does this fill work under the second chorus?”</div>
+              <div class="nudge__cta">→ jump to the spot</div>
+            </div>
+          </div>
+        </li>
+        <li><h3>One click, and they’re there</h3><p>Clicking switches the recipient into Alex’s session, scrubs the playhead to the anchor, and highlights the track and region.</p></li>
+      </ol>
+      <div class="call call--live">
+        <p class="call__tag">Why this is cheap to build</p>
+        <p style="margin-bottom:0">A session is just a pointer-list, so “drop me into Alex’s session at 1:04 on the guitar” is load-list + set-playhead + focus-track — nearly free. And it’s one primitive: the same directed, anchored comment powers the pinned notes on bounces — only the anchor changes.</p>
+      </div>
+
+      <h3>Activity feed</h3>
+      <p>Persistent, append-only events — “Alex added a track,” “Sam pushed a mix” — delivered live over the same channel and kept as history. The steady heartbeat of the project between the more active moments.</p>
+    </section>
+
+    <hr class="rule" />
+
+    <section>
+      <p class="eyebrow">Bounces</p>
+      <h2>A shelf of stereo versions</h2>
+      <p>The Bounces shelf isn’t a second multitrack to keep in sync — it’s a rack of shareable reference mixes — quick stereo bounces to react to, not masters. You <strong>push</strong> your session — a button in the session header, with an optional commit-style <strong>message</strong> — and it renders to stereo and lands as a version stamped with your name, the time, and that message. Everyone can A/B between versions, and “current” is simply the most recently pushed one — no voting, no ceremony. Any version can be <strong>downloaded</strong> — as a stereo mix or as stems — or <strong>shared</strong> with anyone via a copyable link. Comments belong to a specific mix and change as you switch versions.</p>
+      <p>One thing to design in from the start, essentially for free: on push, also store a <strong>snapshot of the source pointer-list and mix</strong> alongside the stereo file. The render is what everyone plays, but the snapshot means any mix can be <strong>opened in the workshop</strong> as an editable working version — for when a mix is almost right and just needs a tweak. <strong>New version</strong> confirms, then opens the mix in your workshop; when you push it back, it lands as a version <strong>nested as a sub-row under the parent mix</strong> on the shelf — so it’s clear whose mix it descends from. That turns the shelf from a dead archive into a branch point.</p>
+      <h3>Notes on a version</h3>
+      <p>Version notes are the same directed comments as in the workshop. Sam right-clicks at the first chorus, writes “Love this drum fill”, and aims it at specific members — a badge with his initial appears at that spot for everyone, and the people he directed it at get notified. Click a badge and the comments panel slides out on the right, where the thread is read and replied to.</p>
+      <div class="cmock" role="img" aria-label="Example version timeline with two pinned comments and an open thread">
+        <div class="vbar">
+          <span class="pin" style="left:24%">J</span>
+          <span class="pin pin--active" style="left:57%">S</span>
+          <span class="vbar__t vbar__t--start">0:00</span>
+          <span class="vbar__t vbar__t--end">3:12</span>
+        </div>
+        <div class="thread">
+          <div class="thread__head">First chorus · 1:52</div>
+          <div class="cmt"><span class="av av--sm" style="background:#7F77DD">S</span><div><div class="cmt__n">Sam</div><div class="cmt__b">Love this drum fill</div></div></div>
+          <div class="cmt"><span class="av av--sm" style="background:#1D9E75">J</span><div><div class="cmt__n">Jo</div><div class="cmt__b">Agreed — let's keep it in the next mix.</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <section>
+      <p class="eyebrow">Recommended stack</p>
+      <h2>Pragmatic, small-team choices</h2>
+      <ul>
+        <li><strong>Frontend</strong> — a single-page app (React or Svelte), targeting desktop Chrome and Edge first. Web Audio + <span class="k">AudioWorklet</span> for the engine; interface selection via <span class="k">navigator.mediaDevices</span>; <a href="https://wavesurfer.xyz" target="_blank" rel="noopener">wavesurfer.js</a> or peaks.js for waveforms and region editing; <span class="k">OfflineAudioContext</span> for the render. Local takes persist in <span class="k">IndexedDB</span> until Publish.</li>
+        <li><strong>Backend &amp; realtime</strong> — <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> as an all-in-one: Postgres for the pool / sessions / versions, Storage for audio, Realtime for presence + activity + nudges, and Auth for the (closed, invite-only) band. Upgrade path: Liveblocks or PartyKit if you want a richer multiplayer feel.</li>
+        <li><strong>Storage &amp; formats</strong> — object storage for audio. Immutable takes kept lossless (WAV/FLAC) with an Opus proxy for fast streaming; stereo renders as Opus or MP3, plus an optional WAV master.</li>
+        <li><strong>Thin server bits</strong> — signed upload URLs, and an optional server-side render fallback (ffmpeg) for very long songs where an in-browser bounce would be memory-heavy.</li>
+        <li><strong>Upgrade path</strong> — if native audio is ever needed, wrap the same UI in Tauri or Electron and swap only the input layer. Nothing else in the stack changes.</li>
+      </ul>
+    </section>
+
+    <hr class="rule" />
+
+    <section>
+      <p class="eyebrow">Roadmap · ordered by risk</p>
+      <h2>Build the risky part first</h2>
+      <p>The audio engine and its timing problem are the only things that can genuinely sink this. Everything collaborative is well-trodden once the engine is solid — so prove the engine before building the room around it.</p>
+      <ol class="steps phase0">
+        <li><h3>Single-user multitrack, in the browser</h3><p>Record or import audio, 8 tracks with take playlists and comping, mixer, grid / free editing, and a stereo render. Proves the engine and forces you to solve overdub timing early.</p></li>
+        <li><h3>Band space, songs, pool, sessions &amp; storage</h3><p>A band space holding multiple songs with a song switcher; record locally then Publish per track to the shared pool; pull others' published tracks; private per-user mixes. The workshop, for real.</p></li>
+        <li><h3>Presence &amp; activity feed</h3><p>The realtime backbone and the collaboration texture — who’s here, what they’re doing, what just changed.</p></li>
+        <li><h3>Directed comments</h3><p>One system for pinned, directed, threaded comments that notify — on a track in the workshop (“come check this out”) and on the stereo bounces.</p></li>
+        <li><h3>Bounces</h3><p>Render / push, the mix list, versions, and fork-back into the workshop.</p></li>
+        <li><h3>Polish</h3><p>Streaming proxies, desktop-browser tuning (Chrome and Edge first, then Firefox and Safari), and a storage-retention story for the ever-growing pool.</p></li>
+      </ol>
+    </section>
+
+    <hr class="rule" />
+
+    <section>
+      <p class="eyebrow">Open questions</p>
+      <h2>Decisions to make before building</h2>
+      <ul>
+        <li><strong>Storage growth.</strong> An append-only pool keeps every take forever. Fine early; needs a retention or archival policy eventually.</li>
+        <li><strong>Recording variance.</strong> Capture quality and latency differ across desktop browsers and interfaces; Chrome and Edge are the primary targets and need the most testing.</li>
+        <li><strong>The name.</strong> “Ensemble” is a placeholder.</li>
+      </ul>
+      <div class="call">
+        <p class="call__tag">Out of scope — on purpose</p>
+        <p style="margin-bottom:0">Real-time jamming (playing together live) stays out. The internet’s latency floor (40–200&nbsp;ms) is well above the ~25&nbsp;ms needed to play in time, and buffering only adds delay. This design is asynchronous by nature, which is exactly why it works.</p>
+      </div>
+    </section>
+
+    <footer class="doc-foot">
+      <p class="kv">Draft build spec for discussion — a working document, not a final plan. Every section is open to revision.</p>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    var wave = document.querySelector('.doc .wave');
+    if (!wave) return;
+    var N = 76;
+    for (var i = 0; i < N; i++) {
+      var t = i / N;
+      var env = Math.sin(t * Math.PI);
+      var h = 8 + Math.abs(Math.sin(t * Math.PI * 6.5) * Math.cos(t * Math.PI * 2.2)) * 82 * (0.35 + 0.65 * env) + ((i * 37) % 11);
+      var span = document.createElement('span');
+      span.style.height = Math.max(3, Math.min(98, h)) + '%';
+      wave.appendChild(span);
+    }
+  })();
+</script>
+
+</body>
+</html>
